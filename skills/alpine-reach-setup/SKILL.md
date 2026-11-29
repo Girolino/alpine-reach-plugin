@@ -17,6 +17,14 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 3. If there is one project, use it. If there are several, ask which one, by name. Keep its `projectId` for every later call in this conversation.
 4. When a tool later returns `approval_required` for more access (for example ads or analytics reading), share that new link the same way. The person approves only what is listed.
 
+## Calendar placement
+
+Once the project and write access are approved, call `alpine_change_calendar` once for a batch of up to 50 distinct posts. Read each post's current planned date first and send it as `expectedScheduledDate`. Use `null` as `scheduledDate` to clear a date. Calendar placement applies directly and never queues or publishes posts.
+
+Report what changed and offer the Calendar link from the receipt. Use `alpine_undo_change_set` with the returned `changeSetId` to undo the batch. Pass `postIds` with one post to undo just that placement. Report any rows the tool kept.
+
+Share an approval link when the connector asks for workspace access, post approval, or permanent deletion. Calendar placement itself requires only the batch call.
+
 ## Rules
 
 - Never ask for passwords, tokens or codes in chat.
