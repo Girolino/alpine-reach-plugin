@@ -19,11 +19,13 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 
 ## Calendar placement
 
-Once the project and write access are approved, call `alpine_change_calendar` once for a batch of up to 50 distinct posts. Read each post's current planned date first and send it as `expectedScheduledDate`. Use `null` as `scheduledDate` to clear a date. Calendar placement applies directly and never queues or publishes posts.
+Once the project and write access are approved, call `alpine_change_calendar` once for a batch of up to 50 distinct posts. Read each post's current planned date first and send it as `expectedScheduledDate`. Use `null` as `scheduledDate` to clear a date. Calendar placement never queues or publishes posts. If the connector returns an approval batch because the connection requires review, share its single link and check the batch outcome before reporting dates as changed.
 
-Report what changed and offer the Calendar link from the receipt. Use `alpine_undo_change_set` with the returned `changeSetId` to undo the batch. Pass `postIds` with one post to undo just that placement. Report any rows the tool kept.
+Report what changed and offer the Calendar link when the receipt provides it. Use `alpine_undo_change_set` with the applied `changeSetId` to undo the batch. Pass `postIds` with one post to undo just that placement. Report any rows the tool kept.
 
-Share an approval link when the connector asks for workspace access, post approval, or permanent deletion. Calendar placement itself requires only the batch call.
+## Approval batches
+
+For work, sources, memories, strategy, permanent removals and post review, send one request per action type with up to 50 items from the approved project. Use the current revisions and share the single `approvalUrl` the tool returns. The customer reviews the batch once and can choose which items to approve. Read `alpine_get_decision_batch` with the `batchId` and report the outcome of each item. [Tool choices, an example and reversal rules](references/batch-writes.md)
 
 ## Rules
 
