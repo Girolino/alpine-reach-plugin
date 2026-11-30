@@ -10,9 +10,10 @@ Goal: a ready recipe ("make these three ads, sending people here") backed by ads
 ## 1. Get the evidence
 
 1. Know the project. If no `projectId` is chosen yet, follow the alpine-reach-setup skill.
-2. Note what the person is selling: product type, price, audience. Ask only for what is missing and changes the answer (usually the price).
+2. For a creative recommendation, note what the person is selling: product type, price, audience. Ask only for what is missing and changes the answer (usually the price).
 3. Call `alpine_ads` with `{ "projectId": "...", "advertisers": 10, "longestRunning": 8 }`.
    - To study one competitor, pass `advertiser` with its name or Instagram handle.
+   - For landing-page copy, visible prices, checkout terms or changes since the last capture, include `"includeDestinationEvidence": true` in that call. Read each advertiser’s `destinationEvidence`. Start the answer with the requested findings when the person asked for a page or checkout comparison.
    - `state: "no_tracked_advertisers"`: the workspace tracks no advertisers. Tell the person to add the competitors to the Watchlist in Alpine Reach and confirm their Facebook pages (or add them in Ads). The first read arrives with the next daily refresh. Stop there; do not guess.
    - `state: "no_match"`: offer the names in `otherAdvertisers`.
 4. Check freshness: `dataAgeHours` per advertiser. Say so when the latest read is more than 3 days old.
@@ -24,6 +25,7 @@ Goal: a ready recipe ("make these three ads, sending people here") backed by ads
 - **Hook**: read `openingLine` of the longest running ads. Name the patterns (question, promise with a number, pain, proof, direct offer) and quote two or three real opening lines with their advertiser and days running.
 - **Price bands**: group the ads by the prices in `prices` (each with its ad count) and `priceMentions` (for example under 100, 100 to 200, 200 to 1,000, above 1,000 in the person's currency). If no tracked advertiser advertises a price in the person's band, say that plainly in the first lines and say which neighbouring bands the recipe is inferred from.
 - **Destination and temperature**: `destinations` tells sales page vs checkout vs WhatsApp. Keep two groups apart: ads that send people to a sales page with the price visible (made to reach new people), and low-price ads that go straight to checkout (usually impulse offers or retargeting of people who already know the seller). Do not mix their numbers into one recipe. The Ad Library shows no audience, so a retargeting reading comes only from the ad copy: call it retargeting when the copy speaks to people who already showed interest ("you joined but have not secured your spot"), quote that line, and say "likely" otherwise. To read the checkout group alone, call `alpine_ads` again with `"destination": "checkout"`.
+- For each observed offer, give its source and capture date. Quote cash prices, installments and recurring charges in the terms the page used. Keep revenue claims, testimonials and amounts that lack an offer label out of price comparisons. Report how many distinct destinations were sampled and how many checkout pages were read. A checkout link supports a routing claim. A checkout price requires terms observed on the checkout itself. Call out missing captures and HTML that depended on scripts or embedded content. Compare dated observations when reporting changes.
 - **Tests**: in `recentTests`, a test with most ads stopped and one or two still running shows which variant the advertiser kept. Use `survivorExamples` as the strongest per-advertiser evidence. Proof level `early` or `low` is weak; say so.
 - **Cadence**: `launchedLast7` and `stoppedLast7` show how fast advertisers rotate creatives; use it to suggest how many new ads per week.
 
