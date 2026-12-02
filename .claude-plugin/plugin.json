@@ -1,7 +1,7 @@
 {
   "name": "alpine-reach",
   "displayName": "Alpine Reach",
-  "description": "Marketing answers for your agent from your Alpine Reach workspace: what the advertisers you track run on Meta, which ad formats keep running, where their ads send people, plus your content, calendar, drafts and strategy.",
+  "description": "Marketing answers for your assistant from your Alpine Reach workspace: competitors' Meta ads, how a post or profile link performed, how you compare with the accounts you watch, plus your content, calendar, drafts and strategy.",
   "author": {
     "name": "Alpine Reach",
     "url": "https://www.alpinereach.io"
@@ -20,5 +20,7 @@
   ],
   "privacyPolicyUrl": "https://www.alpinereach.io/legal/privacy-policy",
   "termsOfServiceUrl": "https://www.alpinereach.io/legal/terms-of-service",
-  "supportUrl": "https://github.com/Girolino/alpine-reach-plugin/issues"
+  "supportUrl": "https://github.com/Girolino/alpine-reach-plugin/issues",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/Girolino/alpine-reach-plugin#readme"
 }
