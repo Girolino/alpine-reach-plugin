@@ -33,7 +33,14 @@ Each tool says whether it only reads, changes or removes data, so your assistant
 
 ## Install
 
-**Claude (web and desktop):** open Customize, then Plugins, find Alpine Reach in the directory and click Add. When the assistant first uses Alpine Reach, sign in and approve the workspaces it may use. Until the listing is live, add the connection by hand in Settings, Connectors, with the address above.
+**Claude (desktop and web):**
+
+1. Open Customize, then Plugins. Click Add, then Add marketplace, then Add from a repository.
+2. Enter `Girolino/alpine-reach-plugin`, keep Sync automatically on and click Sync.
+3. Open Alpine Reach in the list and click Add.
+4. Click Connect next to `alpine-reach` and sign in with your Alpine Reach account.
+
+When the assistant first uses Alpine Reach, approve the workspaces it may use. To add only the connection without the skills, use Add, then Add custom connector, with the address above.
 
 **Claude Code:**
 

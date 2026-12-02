@@ -9,7 +9,17 @@
     {
       "name": "alpine-reach",
       "source": "./",
-      "description": "Marketing answers for your agent from your Alpine Reach workspace."
+      "description": "Marketing answers for your agent from your Alpine Reach workspace.",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "ads",
+        "meta-ads",
+        "competitors",
+        "social-media",
+        "content",
+        "analytics"
+      ]
     }
   ]
 }
