@@ -4,6 +4,8 @@ Added by Alpine Reach. This skill was written for the Higgsfield CLI. In this pl
 
 You ask Alpine for an image or a video; Alpine picks the model. Each task has one model, set by an admin in Alpine's Media Studio. Never choose or name a model. If the person asks for a specific model, tell them models are chosen in Alpine's Media Studio.
 
+> **Temporary until the 03/12 release:** the current tool still needs a model; pass `modelId` `heygen/heygen-video-1` for video (with `resolution` `768p`) and `modelIds` `["gpt-image-2.5-sunburst"]` for images. Delete this block when the release is live.
+
 ## Mapping
 
 | Higgsfield call in the original | Alpine Reach equivalent |
@@ -30,9 +32,9 @@ Run every `hyperframes` command as `node <PLUGIN_ROOT>/skills/hyperframes/script
 
 ## Requests
 
-A clip: `kind` `video`, `prompt`, `inputMode` (`text`; `frame` with `startFrameAssetId`; `extend` with `sourceVideoAssetId`), `aspectRatio`, `durationSeconds` (3, 4, 5, 6, 8, 10, 12 or 15), `resolution`, optional `referenceAssetIds` (up to 6), `negativePrompt` and `outputCount` (1 or 2). If a duration, aspect or resolution is refused, use the nearest value the refusal names. A clip can come back with its own audio track: keep spoken words out of a background prompt.
+A clip: `kind` `video`, `prompt`, `inputMode` (`text`; `frame` with `startFrameAssetId`; `extend` with `sourceVideoAssetId`), `aspectRatio`, `durationSeconds` (3, 4, 5, 6, 8, 10, 12 or 15), `resolution` (`720p` unless a refusal names another), optional `referenceAssetIds` (up to 6), `negativePrompt` and `outputCount` (1 or 2). If a duration, aspect or resolution is refused, use the nearest value the refusal names. A clip can come back with its own audio track: keep spoken words out of a background prompt.
 
-An image: `kind` `image`, `prompt`, `aspectRatio` (1:1, 16:9, 9:16, 4:3, 3:4, 4:5), `resolution` (1K, 2K or 4K; 4K costs more), optional `outputCount` (1 to 4) and `referenceAssetIds` (up to 6).
+An image: `kind` `image`, `prompt`, `aspectRatio` (1:1, 16:9, 9:16, 4:3, 3:4, 4:5), `resolution` (`2K`; 4K costs more), optional `outputCount` (1 to 4) and `referenceAssetIds` (up to 6).
 
 ## Cost
 
@@ -52,7 +54,7 @@ For the picture-story binder, write each completed frame into `results.json` as 
 
 ## Narration
 
-`hyperframes tts --list --json` lists the voices. Generate a take with `hyperframes tts --text-file block01.txt --voice <voice id> --output voice01.wav` (add `--lang` for a language the voice prefix does not imply). Keep one voice ID for the whole video. Kokoro speaks every character it is given: send only the spoken line, never a delivery cue or time window. Never change `--speed` to make a take fit; rewrite the text. If `tts` reports that `kokoro-onnx` is not installed, it is a missing dependency: say so, and with the person's agreement install `kokoro-onnx` and `soundfile` into a project virtual environment and point `HYPERFRAMES_PYTHON` at its python.
+`hyperframes tts --list --json` lists the voices. Generate a take with `hyperframes tts --text-file block01.txt --voice <voice id> --output voice01.wav` (add `--lang` for a language the voice prefix does not imply). The default voice is the first one listed for the request's language (`af_heart` for American English). Keep one voice ID for the whole video. Kokoro speaks every character it is given: send only the spoken line, never a delivery cue or time window. Never change `--speed` to make a take fit; rewrite the text. If `tts` reports that `kokoro-onnx` is not installed, it is a missing dependency: say so, and with the person's agreement install `kokoro-onnx` and `soundfile` into a project virtual environment and point `HYPERFRAMES_PYTHON` at its python.
 
 ## Styles
 

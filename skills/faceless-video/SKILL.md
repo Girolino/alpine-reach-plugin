@@ -17,7 +17,7 @@ When the brief supplies `animation_mode`, treat `fully_animated` as motion and `
 
 ## Before spending credits
 
-Resolve missing topic, approximate duration, aspect ratio, language, visual style, voice, music and subtitle choices. Never invent a preset or voice ID. Use the styles and `hyperframes tts --list --json` voices in `references/alpine-tools.md` for current choices. Confirm photo roles before using reference images. Honor the requested duration; never silently round it up.
+Ask only for a missing topic. Default what the person did not bring up: about 45 seconds, vertical 9:16, the language of the request, Editorial Motion Graphics style unless the request names or implies another, the default narration voice for that language, no music unless asked, subtitles on. Never ask for length, format, aspect ratio, resolution, model or output count unless the person brought it up. Never invent a preset or voice ID. Use the styles and `hyperframes tts --list --json` voices in `references/alpine-tools.md` for current choices. Confirm photo roles before using reference images. Honor the requested duration; never silently round it up.
 
 Find this skill's installed directory and retain its absolute path as `SKILL_DIR`. Keep all work in a persistent session directory, not the skill directory. Before generation verify `alpine_get_connection` (`media:generate` on the workspace), `ffmpeg`, `ffprobe`, `python3`, `curl`, and `awk`, and read the request fields in `references/alpine-tools.md`; Alpine picks the model. Price the whole run with the probe in its Cost section, show the person one total and ask once before generation. If any required stage, model, dependency, or requested feature is unavailable, explain and stop before paid work.
 
