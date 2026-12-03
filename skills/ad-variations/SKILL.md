@@ -7,6 +7,8 @@ description: Make new versions of a video ad that is running on Meta, the worksp
 
 Turn one running video ad into new versions to upload and test. A variation keeps what the ad already proved (its motion, framing, cuts, timing, format, sound and any text you are not changing) and changes only what the person agrees to. Start with hooks: the first seconds decide whether anyone watches the rest.
 
+If `alpine_start_media_job` is not among your Alpine Reach tools, video generation is not available on this connection: say plainly "Video generation needs the normal Alpine Reach connection (https://app.alpinereach.io/api/mcp); this one does not include it." and stop before any paid step.
+
 Everything runs on the person's Alpine Reach workspace through the Alpine Reach tools. Never invent an ad, a video or a result.
 
 ## 1. Find the ads
@@ -46,7 +48,7 @@ For each agreed variation, ask Alpine for its price: send the same `alpine_start
 
 ## 5. Generate
 
-Until Alpine's video edit task is switched on, the price quote (step 4) and any generation answer that video editing is not verified yet (`runtime_snapshot_required` or not configured). Then say plainly: the ad and its video are in the workspace and the variations are agreed, but Alpine cannot generate edits of a video yet; it will as soon as the edit task is switched on. Do not fall back to a new video made from text and call it a variation.
+If the price quote or a generation answers that video editing is not verified or not configured, say plainly that Alpine's video edit is switched off right now and stop; do not fall back to a new video made from text and call it a variation.
 
 For each variation, `alpine_start_media_job` with kind `video`, `sourceVideoAssetId` = the imported video's assetId, optional `referenceAssetIds` for a new product or person image the person attached, `durationSeconds` only if the person asked for a length (edits take 4 to 30 seconds), its own idempotency key, no `quoteOnly`, and `maxCredits` equal to its `requiredCredits`. Send no other field: a model, resolution or audio field is refused. Write the prompt as an edit of the source:
 

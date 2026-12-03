@@ -20,6 +20,8 @@ allowed-tools: Bash
 
 Branded ad video: a presenter + a product + an optional opening hook and setting + an ad-style mode. Every generation, poll, upload and delivery runs on the Alpine Reach tools in `references/alpine-tools.md`; Alpine picks the model.
 
+If `alpine_start_media_job` is not among your Alpine Reach tools, video generation is not available on this connection: say plainly "Video generation needs the normal Alpine Reach connection (https://app.alpinereach.io/api/mcp); this one does not include it." and stop before any paid step.
+
 ## Step 0: Connection
 
 Before any other call, `alpine_get_connection`. The workspace must list `media:generate`; if it does not, `alpine_request_access` and give the person the approval link. If more than one workspace is approved, ask once which one (`alpine_list_projects`).
