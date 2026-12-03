@@ -22,6 +22,8 @@ Branded ad video: a presenter + a product + an optional opening hook and setting
 
 If `alpine_start_media_job` is not among your Alpine Reach tools, video generation is not available on this connection: say plainly "Video generation needs the normal Alpine Reach connection (https://app.alpinereach.io/api/mcp); this one does not include it." and stop before any paid step.
 
+If any Alpine Reach tool answers that the connection needs approval (`approval_required` or `capability_approval_required`), do not keep calling tools: each refused call opens its own request. Call `alpine_request_access` once with requestedCapabilities ["projects:read","content:read","posts:write","media:read","media:generate"] and the workspace's projectId, give the person the one approval link it returns, and continue after they approve.
+
 ## Step 0: Connection
 
 Before any other call, `alpine_get_connection`. The workspace must list `media:generate`; if it does not, `alpine_request_access` and give the person the approval link. If more than one workspace is approved, ask once which one (`alpine_list_projects`).
