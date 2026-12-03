@@ -39,3 +39,7 @@ Changes made by Alpine Reach. Every change points a Higgsfield CLI call at the A
 - `references/song.md`: the song generation call replaced by a stop, because Alpine has no song task.
 - `references/presenter.md`: the named Higgsfield models replaced by the Alpine image and video jobs; `voice_change` has no Alpine equivalent, so this mode stops at its existing availability check.
 - `references/creative.md`, `references/styles.md`: preset IDs replaced by the style list in `alpine-tools.md`; references keep their output `assetId`; the thumbnail uses an Alpine image job instead of `higgsfield-youtube-thumbnail`.
+
+## Ad variations
+
+`skills/ad-variations` is written by Alpine Reach. Its recipe follows the public description of Higgsfield's Ad Multiplier skill at https://higgsfield.ai/skills/ad-multiplier; no files are copied from it.
