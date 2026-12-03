@@ -24,6 +24,8 @@ Call `alpine_import_asset` with the projectId, the ad's `adArchiveId` and an ide
 - `ad_not_running`: the ad has stopped running; ask the person to pick a running ad.
 - `ad_video_link_expired`: Meta's link to that video has expired. Wait for Alpine's next collection of that advertiser's ads, or use a current video file of the ad the person has. Stop there until one of those is available.
 
+Never make a "variation" from the ad's text alone and present it as a variation of the video: without the imported video, stop.
+
 ## 3. Agree on the variations
 
 Watch the ad first: describe in two or three lines what happens in it (opening, the person or product, setting, on-screen text, the call to action), from the ad's body, opening line and the video itself.
