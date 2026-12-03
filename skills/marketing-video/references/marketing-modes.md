@@ -52,9 +52,8 @@ Two prompts per video: the opening still (the first frame) and the video (what h
 For the video request (`alpine-tools.md`, Requests):
 
 - `aspectRatio`: `9:16` by default; `16:9`, `1:1`, `4:3`, `3:4` when the person asks. The opening still uses the same aspect, because a start frame sets the video's shape.
-- `durationSeconds`: 15 by default; the person's length when they give one, rounded to the nearest offered value (5, 6, 8, 10, 12, 15). Longer ads are several clips.
-- `resolution`: `720p` by default.
-- `generateAudio`: `true`. The presenter speaks.
+- `durationSeconds`: 15 by default; the person's length when they give one (1 to 60; a length the task cannot do is adjusted).
+- Audio: nothing to send; the task's model decides. Write the presenter's spoken lines into the video prompt.
 - Presenter: an attached photo, or one created in the opening still. See `marketing-avatars.md`.
 - Product: attached photos or a product URL. See `marketing-products.md`.
 - Hook and setting: written lines. See `marketing-setup-items.md`.

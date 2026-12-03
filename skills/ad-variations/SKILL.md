@@ -13,7 +13,7 @@ Everything runs on the person's Alpine Reach workspace through the Alpine Reach 
 
 1. Resolve the workspace with `alpine_list_projects` (ask once only if more than one is approved).
 2. Call `alpine_ads` for that workspace. The workspace's own pages come first (`isOwn`), then the advertisers it tracks.
-3. Show only the ads that are running with a video (`hasVideo`), newest-proven first: advertiser, how many days it has run, the opening line, and the Ad Library link. Say plainly that Alpine reads Meta's public Ad Library: it knows the ads, their videos, dates and texts, not campaign names, ad sets, spend or results.
+3. Show only the ads that are running with a video (`hasVideo` true marks a video ad; `videoLinkFresh` true means its video can be brought in now), newest-proven first: advertiser, how many days it has run, the opening line, and the Ad Library link. Say plainly that Alpine reads Meta's public Ad Library: it knows the ads, their videos, dates and texts, not campaign names, ad sets, spend or results.
 4. If the person names a competitor the workspace does not track, say it must be added on the Ads page of the workspace first.
 
 ## 2. Bring the chosen ad's video in
@@ -21,7 +21,8 @@ Everything runs on the person's Alpine Reach workspace through the Alpine Reach 
 Call `alpine_import_asset` with the projectId, the ad's `adArchiveId` and an idempotency key made from the project and the ad. It returns the video's assetId in the workspace Library.
 
 - `ad_has_no_video`: this ad is an image or carousel; offer the video ads instead.
-- `ad_video_link_expired`: Meta's link to that video has expired; the ad must be read again (Ads page, refresh) before its video can be used. Stop there.
+- `ad_not_running`: the ad has stopped running; ask the person to pick a running ad.
+- `ad_video_link_expired`: Meta's link to that video has expired. Wait for Alpine's next collection of that advertiser's ads, or use a current video file of the ad the person has. Stop there until one of those is available.
 - If the tool does not accept `adArchiveId` yet, say the ad's video cannot be brought into Alpine yet and stop. Never make a "variation" from the ad's text alone and present it as a variation of the video.
 
 ## 3. Agree on the variations
@@ -40,15 +41,15 @@ If the person attaches an image (their product, a person, an outfit), use it as 
 
 ## 4. Price, once
 
-For each agreed variation, ask Alpine for its price: call `alpine_start_media_job` with `maxCredits` 1 and an idempotency key starting with `quote-`; the refusal reports `requiredCredits` (and `remainingCredits`). Add them up and show one number for the whole set, with the credits left when known. Ask once. Nothing is spent until they say yes.
+For each agreed variation, ask Alpine for its price: send the same `alpine_start_media_job` command you will run in step 5, with `quoteOnly` `true` (its own normal idempotency key; a quote spends nothing and leaves the key unused). Read `quote.requiredCredits` and `quote.remainingCredits`. Add them up and show one number for the whole set, with the credits left when known. Ask once. Nothing is spent until they say yes.
 
 ## 5. Generate
 
-For each variation, `alpine_start_media_job` with kind `video`, the imported video's assetId as the source video, any reference image assetIds, its own idempotency key and `maxCredits` equal to its `requiredCredits`. Write the prompt as an edit of the source:
+For each variation, `alpine_start_media_job` with kind `video`, `sourceVideoAssetId` = the imported video's assetId, optional `referenceAssetIds` for a new product or person image the person attached, `durationSeconds` only if the person asked for a length (edits take 4 to 30 seconds), its own idempotency key, no `quoteOnly`, and `maxCredits` equal to its `requiredCredits`. Send no other field: a model, resolution or audio field is refused. Write the prompt as an edit of the source:
 
 `Edit [Video 1]. Keep its motion, framing, cuts, timing, format, sound and all text not named here. Change: <the agreed change, concrete: the new opening line word for word, the new person, outfit or setting>.`
 
-Poll `alpine_get_media_job` until each one is done or failed; never retry a failed one silently. When done, give each variation's Library link. Offer to attach a variation to a planned post (`alpine_attach_asset`) when the person has one.
+If a call is refused with `cost_confirmation_required` or `credits_exhausted`, show its `requiredCredits` and `remainingCredits` and ask again before any further paid call. Poll `alpine_get_media_job` until each one is done or failed; never retry a failed one silently. When done, give each variation's Library link. Offer to attach a variation to a planned post (`alpine_attach_asset`) when the person has one.
 
 ## Notes
 

@@ -9,9 +9,9 @@ You ask Alpine for an image or a video; Alpine picks the model. Each task has on
 | Higgsfield call in the original | Alpine Reach equivalent |
 | --- | --- |
 | `higgsfield account status` | `alpine_get_connection`: the workspace must list `media:generate`. If it does not, `alpine_request_access` and give the person the approval link. |
-| `higgsfield model get marketing_studio_video` | Nothing to inspect. Send the request fields below; read the resolved aspect, resolution and duration from `alpine_get_media_job`. |
-| `higgsfield generate cost` | The price probe in Cost, below. |
-| `higgsfield generate create marketing_studio_video ... --wait` | An opening still (`kind` `image`), then the video (`kind` `video`, `inputMode` `frame`), each polled with `alpine_get_media_job`. |
+| `higgsfield model get marketing_studio_video` | Nothing to inspect. Send the request fields below; read the aspect and duration actually used from `alpine_get_media_job`. |
+| `higgsfield generate cost` | The price quote in Cost, below. |
+| `higgsfield generate create marketing_studio_video ... --wait` | An opening still (`kind` `image`), then the video (`kind` `video`, with the still as `startFrameAssetId`), each polled with `alpine_get_media_job`. |
 | `--mode <slug>` | Written into both prompts (`marketing-modes.md`, Prompt structure). |
 | `--avatars` (preset) | A presenter described in the opening still prompt. |
 | `--avatars` (custom), `avatars create` | The attached photo, uploaded and imported; its `assetId` in the still's `referenceAssetIds`. |
@@ -23,21 +23,17 @@ You ask Alpine for an image or a video; Alpine picks the model. Each task has on
 | `ad-references create`, `--ad_reference` | Not available (`marketing-ad-references.md`). |
 | `--start-image`, `--image` (media roles) | `startFrameAssetId` (video), `referenceAssetIds` (image). |
 | `--end-image` | `endFrameAssetId`, only when the person supplies a last frame. |
-| `--generate-audio true` | `generateAudio` `true`. |
+| `--generate-audio true` | Nothing to send: the task's model decides the audio. |
 | `higgsfield upload create <photo>` | Uploads, below. |
 | Returning the result URL | Delivery, below. |
 
 ## Requests
 
-The opening still: `kind` `image`, `prompt`, `aspectRatio` (same as the video), `resolution` `2K`, optional `referenceAssetIds` (up to 6: presenter, product, garment), `outputCount` 1.
+The opening still: `kind` `image`, `prompt`, `aspectRatio` (same as the video), optional `referenceAssetIds` (up to 6: presenter, product, garment).
 
-The video: `kind` `video`, `prompt`, `inputMode` `frame`, `startFrameAssetId`, `aspectRatio` (`9:16` default), `durationSeconds` (15 default; offered 3, 4, 5, 6, 8, 10, 12, 15), `resolution` `720p`, `generateAudio` `true`, `outputCount` 1. Do not send `referenceAssetIds` together with `startFrameAssetId`. If a duration, aspect or resolution is refused, use the nearest value the refusal names.
+The video: `kind` `video`, `prompt`, `startFrameAssetId` (the still: attaching a start frame animates it), `aspectRatio` (`9:16` default), `durationSeconds` (15 default; 1 to 60). Do not send `referenceAssetIds` together with `startFrameAssetId`: mixed inputs the task cannot use are refused, not dropped. A duration or aspect the task cannot do is adjusted; `alpine_get_media_job` reports what was used.
 
-<!-- TEMPORARY BLOCK: START -->
-> **Temporary until the 03/12 release:** the current tool still needs a model; pass `modelId` `heygen/heygen-video-1` for video and `modelIds` `["gpt-image-2.5-sunburst"]` for images. Delete this block when the release is live.
->
-> Price rules for the "about N credits" fallback in Cost, for those two models: an image costs 1 credit at 1K or 2K (6 at 4K). A video costs ceil(seconds × rate × 21) credits, with rate in USD per second: 0.018 at 720p/768p from text or a start frame, 0.05 with reference images; 0.05 and 0.09 at 1080p. A 15 second video from a start frame is 6 credits; with reference images it is 16. Video lengths are 5 to 15 seconds.
-<!-- TEMPORARY BLOCK: END -->
+Send no other request field: a model, resolution, input mode, output count, audio switch or negative prompt is refused as `invalid_input`.
 
 ## Uploads
 
@@ -52,12 +48,11 @@ For each attached photo (PNG, JPEG or WebP, up to 8 MB):
 
 Price the whole run before any paid call, as one number:
 
-1. For each planned call (the opening still and the video), send the same `alpine_start_media_job` request with `maxCredits` 1 and its own `idempotencyKey` starting with `quote-`. The video probe needs a `startFrameAssetId`, which exists only after the still: probe it with any image already in the Library (`alpine_list_assets`). Do not probe the still: one image at 1K or 2K costs 1 credit, so a `maxCredits` 1 probe would run it; count it as 1 credit.
-2. When the refusals report `requiredCredits`, add them up and show the person one total for the run. Ask once.
-3. If a refusal carries no numbers, compute from the price rules and say "about N credits". Ask once.
-4. Run each call with its real `idempotencyKey` (never a `quote-` key) and `maxCredits` equal to its `requiredCredits` (or the computed number).
+1. For each planned call (the opening still and the video), send the same `alpine_start_media_job` command with `quoteOnly` `true` (its own normal `idempotencyKey`; a quote spends nothing and leaves the key unused). The video quote needs a `startFrameAssetId`, which exists only after the still: quote it with any image already in the Library (`alpine_list_assets`). Read `quote.requiredCredits` and `quote.remainingCredits`.
+2. Add them up and show the person one total for the run, with the credits left when known. Ask once.
+3. Send each command without `quoteOnly` and with `maxCredits` equal to its `requiredCredits`.
 
-If a real call is refused with `cost_confirmation_required` or exhausted credits and the refusal carries `requiredCredits` or `remainingCredits`, show those numbers and ask again before any further paid call. The completed job's `admittedCredits` is the actual charge.
+If a real call is refused with `cost_confirmation_required` or `credits_exhausted`, show its `requiredCredits` and `remainingCredits` and ask again before any further paid call. The completed job's `admittedCredits` is the actual charge.
 
 ## Polling
 

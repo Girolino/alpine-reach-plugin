@@ -8,7 +8,8 @@
 ## Validation
 
 - No request for what to make. Ask.
-- A refused `aspectRatio`, `durationSeconds` or `resolution` → use the nearest value the refusal names.
+- An `aspectRatio` or `durationSeconds` the task cannot do is adjusted → report the value `alpine_get_media_job` says was used.
+- `invalid_input` for a model, resolution, input mode, output count or audio field → drop that field; the request accepts only the fields in `alpine-tools.md`, Requests.
 - `referenceAssetIds` beside `startFrameAssetId` refused → drop the references; the opening still already carries them.
 
 ## Job lifecycle
@@ -18,5 +19,5 @@
 
 ## Cost
 
-- `cost_confirmation_required` or exhausted credits with `requiredCredits` or `remainingCredits` → show those numbers and ask again before any further paid call.
-- The quote is in `alpine-tools.md`, Cost. Useful when the user asks "how much will this cost?".
+- `cost_confirmation_required` or `credits_exhausted` with `requiredCredits` and `remainingCredits` → show those numbers and ask again before any further paid call.
+- The quote (`quoteOnly` `true`) is in `alpine-tools.md`, Cost. Useful when the user asks "how much will this cost?".

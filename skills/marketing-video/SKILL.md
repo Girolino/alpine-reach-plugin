@@ -71,8 +71,8 @@ What the person says: what to make, optional attachments (a photo of the present
 4. **Pick mode.** Default is `ugc`. Other current slugs: `ugc_how_to`, `ugc_unboxing`, `product_showcase`, `product_review`, `tv_spot`, `wild_card`, `ugc_virtual_try_on`, `virtual_try_on`. Pick from the request with the picking flow in `references/marketing-modes.md`; do not ask. **Hook/setting are valid only for `ugc`, `ugc_how_to`, `ugc_unboxing`, `product_review`, `ugc_virtual_try_on`**. Do not write a hook or setting block for the other modes.
 5. **Price the run.** Two planned calls: the opening still and the video. Quote them and show one total (`references/alpine-tools.md`, Cost). Ask once.
 6. **Generate.**
-   a. Opening still: `alpine_start_media_job` with `kind` `image`, the still prompt from `references/marketing-modes.md`, `aspectRatio` `9:16` (or the format the person asked for), `resolution` `2K`, and `referenceAssetIds` = the attached presenter, product or garment `assetId`s. Poll until completed; keep the output `assetId`.
-   b. Video: `alpine_start_media_job` with `kind` `video`, `inputMode` `frame`, `startFrameAssetId` = the still's `assetId`, the video prompt, `aspectRatio` `9:16`, `durationSeconds` `15`, `resolution` `720p`, `generateAudio` `true`. No `referenceAssetIds` beside a start frame: the still already carries the presenter, product and setting. Poll until completed.
+   a. Opening still: `alpine_start_media_job` with `kind` `image`, the still prompt from `references/marketing-modes.md`, `aspectRatio` `9:16` (or the format the person asked for), and `referenceAssetIds` = the attached presenter, product or garment `assetId`s. Poll until completed; keep the output `assetId`.
+   b. Video: `alpine_start_media_job` with `kind` `video`, `startFrameAssetId` = the still's `assetId` (a start frame animates the still), the video prompt, `aspectRatio` `9:16`, `durationSeconds` `15`. No `referenceAssetIds` beside a start frame: the still already carries the presenter, product and setting. Poll until completed.
 7. **Deliver.** Library link from `alpine_list_assets` + one-line summary (mode, duration). If the person named a planned post, attach the video with `alpine_attach_asset` (`references/alpine-tools.md`, Delivery).
 
 ### Click-to-Ad shortcut (URL-driven)
@@ -82,7 +82,7 @@ When the user gives a product URL and wants a marketing video in one go: read th
 ## Errors
 
 - No request for what to make → ask for it.
-- A refused `aspectRatio`, `durationSeconds` or `resolution` → use the nearest value the refusal names.
+- An `aspectRatio` or `durationSeconds` the task cannot do is adjusted → report the value `alpine_get_media_job` says was used.
 - A missing access refusal → give the person the approval link it returns and continue after they approve.
 - A failed job → surface the reason in one line; often prompt content or safety. Rephrase once with the person's agreement; never resubmit a job whose outcome is unknown.
 

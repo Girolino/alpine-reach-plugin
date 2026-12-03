@@ -4,20 +4,18 @@ Added by Alpine Reach. This skill was written for the Higgsfield CLI. In this pl
 
 You ask Alpine for an image or a video; Alpine picks the model. Each task has one model, set by an admin in Alpine's Media Studio. Never choose or name a model. If the person asks for a specific model, tell them models are chosen in Alpine's Media Studio.
 
-> **Temporary until the 03/12 release:** the current tool still needs a model; pass `modelId` `heygen/heygen-video-1` for video (with `resolution` `768p`) and `modelIds` `["gpt-image-2.5-sunburst"]` for images. Delete this block when the release is live.
-
 ## Mapping
 
 | Higgsfield call in the original | Alpine Reach equivalent |
 | --- | --- |
 | `higgsfield account status` | `alpine_get_connection`: the workspace must list `media:generate`. If it does not, `alpine_request_access` and give the person the approval link. |
-| `higgsfield model get <model>` | Nothing to inspect. Send the request fields below; read the resolved aspect, resolution and duration from `alpine_get_media_job`. |
-| `higgsfield generate cost` | The price probe in Cost, below. |
+| `higgsfield model get <model>` | Nothing to inspect. Send the request fields below; read the aspect and duration actually used from `alpine_get_media_job`. |
+| `higgsfield generate cost` | The price quote in Cost, below. |
 | An image generation | `alpine_start_media_job` with `request.kind` `image`. |
 | A clip generation | `alpine_start_media_job` with `request.kind` `video`. |
 | `higgsfield generate wait <job_id>` | `alpine_get_media_job` with the returned generation ID, until it is terminal. |
 | Downloading a result URL | `curl -fL -o <file> "<file url>"` from the completed `alpine_get_media_job`. |
-| `--image-references <job_id>`, a media parameter with a job ID | The completed output's Library `assetId` in `referenceAssetIds`, or `startFrameAssetId` for a clip that opens on that image (`inputMode` `frame`). |
+| `--image-references <job_id>`, a media parameter with a job ID | The completed output's Library `assetId` in `referenceAssetIds`, or `startFrameAssetId` for a clip that animates that image. |
 | Uploading a local reference image | `alpine_create_upload`, POST the bytes, then `alpine_import_asset`: it returns the `assetId`. |
 | `higgsfield voices list` | `hyperframes tts --list --json` |
 | A narration or dialogue take | `hyperframes tts` (Kokoro, free, on this machine; see Narration). |
@@ -32,19 +30,21 @@ Run every `hyperframes` command as `node <PLUGIN_ROOT>/skills/hyperframes/script
 
 ## Requests
 
-A clip: `kind` `video`, `prompt`, `inputMode` (`text`; `frame` with `startFrameAssetId`; `extend` with `sourceVideoAssetId`), `aspectRatio`, `durationSeconds` (3, 4, 5, 6, 8, 10, 12 or 15), `resolution` (`720p` unless a refusal names another), optional `referenceAssetIds` (up to 6), `negativePrompt` and `outputCount` (1 or 2). If a duration, aspect or resolution is refused, use the nearest value the refusal names. A clip can come back with its own audio track: keep spoken words out of a background prompt.
+A clip: `kind` `video`, `prompt`, and what to attach: nothing (or `referenceAssetIds`, up to 6) makes the clip from the prompt; `startFrameAssetId` animates that still; `sourceVideoAssetId` edits or remakes that video by the prompt, which can cite it as [Video 1]. Never send `referenceAssetIds` together with `startFrameAssetId`: mixed inputs the task cannot use are refused, not dropped. Optional `endFrameAssetId` (only with a start frame the person supplies a last frame for), `aspectRatio` (1:1, 16:9, 9:16, 4:3, 3:4, 4:5) and `durationSeconds` (1 to 60). Omit them for the defaults (vertical 9:16); a value the task cannot do is adjusted, and `alpine_get_media_job` reports what was used. A clip can come back with its own audio track: keep spoken words out of a background prompt.
 
-An image: `kind` `image`, `prompt`, `aspectRatio` (1:1, 16:9, 9:16, 4:3, 3:4, 4:5), `resolution` (`2K`; 4K costs more), optional `outputCount` (1 to 4) and `referenceAssetIds` (up to 6).
+An image: `kind` `image`, `prompt`, `aspectRatio` (1:1, 16:9, 9:16, 4:3, 3:4, 4:5), optional `referenceAssetIds` (up to 6). One image per job.
+
+Send no other request field: a model, resolution, input mode, output count, audio switch or negative prompt is refused as `invalid_input`.
 
 ## Cost
 
 Price the whole run before any paid call, as one number:
 
-1. For each planned call, send the same `alpine_start_media_job` request with `maxCredits` 1 and its own `idempotencyKey` starting with `quote-`. The refusal reports that call's `requiredCredits`.
-2. Add them up, including the retries the plan allows, and show the person one total for the run. Ask once.
-3. Run each call with its real `idempotencyKey` (never a `quote-` key) and `maxCredits` equal to its `requiredCredits`.
+1. For each planned call, send the same `alpine_start_media_job` command with `quoteOnly` `true` (its own normal `idempotencyKey`; a quote spends nothing and leaves the key unused). Read `quote.requiredCredits` and `quote.remainingCredits`.
+2. Add them up, including the retries the plan allows, and show the person one total for the run, with the credits left when known. Ask once.
+3. Send each command without `quoteOnly` and with `maxCredits` equal to its `requiredCredits`.
 
-If a probe is not refused with `requiredCredits`, say the price is unavailable and ask anyway. If a real call is refused with `cost_confirmation_required` or exhausted credits and the refusal carries `requiredCredits` or `remainingCredits`, show those numbers and ask again before any further paid call. The completed job's `admittedCredits` is the actual charge; keep it in the job ledger.
+If a real call is refused with `cost_confirmation_required` or `credits_exhausted`, show its `requiredCredits` and `remainingCredits` and ask again before any further paid call. The completed job's `admittedCredits` is the actual charge; keep it in the job ledger.
 
 ## Polling and downloads
 
