@@ -46,6 +46,8 @@ For each agreed variation, ask Alpine for its price: send the same `alpine_start
 
 ## 5. Generate
 
+Until Alpine's video edit task is switched on, a generation answers that video editing is not verified yet (`runtime_snapshot_required` or not configured). Then say plainly: the ad and its video are in the workspace and the variations are agreed, but Alpine cannot generate edits of a video yet; it will as soon as the edit task is switched on. Do not fall back to a new video made from text and call it a variation.
+
 For each variation, `alpine_start_media_job` with kind `video`, `sourceVideoAssetId` = the imported video's assetId, optional `referenceAssetIds` for a new product or person image the person attached, `durationSeconds` only if the person asked for a length (edits take 4 to 30 seconds), its own idempotency key, no `quoteOnly`, and `maxCredits` equal to its `requiredCredits`. Send no other field: a model, resolution or audio field is refused. Write the prompt as an edit of the source:
 
 `Edit [Video 1]. Keep its motion, framing, cuts, timing, format, sound and all text not named here. Change: <the agreed change, concrete: the new opening line word for word, the new person, outfit or setting>.`
