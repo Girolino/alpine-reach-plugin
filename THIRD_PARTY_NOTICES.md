@@ -21,3 +21,21 @@ Changes made by Alpine Reach:
 - `skills/hyperframes/references/alpine-delivery.md`: added; the upload, import and attach steps.
 
 Any further change is listed here.
+
+## Faceless video skill (Higgsfield)
+
+The folder below is copied from https://github.com/higgsfield-ai/skills (`higgsfield-faceless-video/`, commit 27000402070db19d958789d05b3b52b6f4718d7c, plugin version 0.14.0), Copyright (c) 2026 Higgsfield AI, licensed under the MIT License. The full licence text is in `third_party/higgsfield/LICENSE`.
+
+- `skills/faceless-video` (from `higgsfield-faceless-video`): `SKILL.md`; `references/` `captions.md`, `channel-motion.md`, `creative.md`, `editing.md`, `picture-story.md`, `presenter.md`, `production.md`, `prompts.md`, `song.md`, `styles.md`, `talking-characters.md`; `scripts/` `assemble_blocks.sh`, `assemble_final.sh`, `assemble_partial_edit.sh`, `assemble_slides.sh`, `audio_to_captions.py`, `bind_scene_frame_results.py`, `build_scene_timeline.py`, `burn_captions.sh`, `check_voice.sh`, `measure_narration_takes.py`, `presenter_composite.sh`, `speech_metrics.sh`, `trim_static_head.sh`, `validate_motion_script.py`, `validate_song_prompt.py`; `scripts/tests/` `test_assembly.py`, `test_captions.py`, `test_channel.py`, `test_modes.py`, `test_song.py`, `test_timeline.py`.
+
+Changes made by Alpine Reach. Every change points a Higgsfield CLI call at the Alpine Reach tools; steps, questions, scene planning, prompts, captions, scripts and QC are unchanged. No script was changed.
+
+- Folder renamed to `skills/faceless-video`; `SKILL.md` frontmatter `name` is `faceless-video`.
+- `references/alpine-tools.md`: added; maps each Higgsfield call to its Alpine Reach tool, lists the video and image models with their credit costs, the cost confirmation and `maxCredits` rule, polling and downloads, the picture-story receipt shape, Kokoro narration through `hyperframes tts`, the style list, the features with no Alpine equivalent (music bed, song, presenter revoice) and delivery into the workspace.
+- `SKILL.md`: style and voice lists, account check, model limits and cost estimate now point to `references/alpine-tools.md`; one sentence routes every generation, poll, download, upload, narration and delivery call there.
+- `references/production.md`: preset resolve, `seed_audio` narration, `minimax_h3` clips, job-ID style references, `sonilo_music`, `higgsfield upload create` and `higgsfield generate wait` replaced by their Alpine equivalents; the narration delivery cue is dropped because Kokoro speaks every word it is given.
+- `references/picture-story.md`: `seed_audio` narration, `--image-references` job IDs and the `params.medias` receipt replaced by Kokoro, `referenceAssetIds` and the receipt shape in `alpine-tools.md`.
+- `references/channel-motion.md`: `elevenlabs_v4` dialogue takes replaced by `hyperframes tts`.
+- `references/song.md`: the `seed_audio` song call replaced by a stop, because Alpine has no song model.
+- `references/presenter.md`: model schemas point to `alpine-tools.md`; `voice_change` has no Alpine equivalent, so this mode stops at its existing availability check.
+- `references/creative.md`, `references/styles.md`: preset IDs replaced by the style list in `alpine-tools.md`; references keep their output `assetId`; the thumbnail uses an Alpine image job instead of `higgsfield-youtube-thumbnail`.
