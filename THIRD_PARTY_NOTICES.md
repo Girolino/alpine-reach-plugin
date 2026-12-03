@@ -40,6 +40,12 @@ Changes made by Alpine Reach. Every change points a Higgsfield CLI call at the A
 - `references/presenter.md`: the named Higgsfield models replaced by the Alpine image and video jobs; `voice_change` has no Alpine equivalent, so this mode stops at its existing availability check.
 - `references/creative.md`, `references/styles.md`: preset IDs replaced by the style list in `alpine-tools.md`; references keep their output `assetId`; the thumbnail uses an Alpine image job instead of `higgsfield-youtube-thumbnail`.
 
+## Marketing video skill (Higgsfield)
+
+`skills/marketing-video` adapts the Marketing Studio video part of `higgsfield-generate` from https://github.com/higgsfield-ai/skills (commit 27000402070db19d958789d05b3b52b6f4718d7c), Copyright (c) 2026 Higgsfield AI, MIT licence (`third_party/higgsfield/LICENSE`). Copied and adapted: `SKILL.md`, `references/marketing-modes.md`, `marketing-avatars.md`, `marketing-products.md`, `marketing-setup-items.md`, `marketing-ad-references.md`, `prompt-engineering.md`, `troubleshooting.md`. Added: `references/alpine-tools.md`.
+
+Changes made by Alpine Reach: video only (image, 3D, audio, Virality Predictor, soul, brand kit, thumbnail and photoshoot parts left out); every Higgsfield CLI call mapped to Alpine Reach tools; an Alpine connection check replaces the CLI install; one price for the run, asked once; no model choice; defaults 9:16, 15 s, one video; each video starts from an opening still; modes, hooks and settings written into the prompt because Alpine has no mode, hook or setting library; ad reference videos marked unavailable.
+
 ## Ad variations
 
 `skills/ad-variations` is written by Alpine Reach. Its recipe follows the public description of Higgsfield's Ad Multiplier skill at https://higgsfield.ai/skills/ad-multiplier; no files are copied from it.
