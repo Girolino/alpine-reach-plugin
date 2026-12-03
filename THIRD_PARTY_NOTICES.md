@@ -17,5 +17,7 @@ Changes made by Alpine Reach:
 - `skills/hyperframes/scripts/plugin-cli.mjs`: reads `skills/hyperframes/hyperframes-release.json` before the host plugin's manifest, so the launcher runs inside the alpine-reach plugin with the HyperFrames release pinned.
 - `skills/hyperframes/hyperframes-release.json`: added; pins HyperFrames 0.10.10.
 - `skills/hyperframes/references/plugin-installation.md`: one paragraph naming that pin file.
+- `skills/hyperframes/SKILL.md`: one delivery line that sends the finished MP4 into the Alpine Reach workspace.
+- `skills/hyperframes/references/alpine-delivery.md`: added; the upload, import and attach steps.
 
 Any further change is listed here.
