@@ -23,7 +23,6 @@ Call `alpine_import_asset` with the projectId, the ad's `adArchiveId` and an ide
 - `ad_has_no_video`: this ad is an image or carousel; offer the video ads instead.
 - `ad_not_running`: the ad has stopped running; ask the person to pick a running ad.
 - `ad_video_link_expired`: Meta's link to that video has expired. Wait for Alpine's next collection of that advertiser's ads, or use a current video file of the ad the person has. Stop there until one of those is available.
-- If the tool does not accept `adArchiveId` yet, say the ad's video cannot be brought into Alpine yet and stop. Never make a "variation" from the ad's text alone and present it as a variation of the video.
 
 ## 3. Agree on the variations
 
