@@ -1,6 +1,7 @@
 {
   "name": "alpine-reach",
   "displayName": "Alpine Reach",
+  "version": "1.0.0",
   "description": "Marketing answers for your assistant from your Alpine Reach workspace: competitors' Meta ads, how a post or profile link performed, how you compare with the accounts you watch, plus your content, calendar, drafts and strategy.",
   "author": {
     "name": "Alpine Reach",

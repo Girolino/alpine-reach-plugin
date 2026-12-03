@@ -13,7 +13,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 
 ## What is inside
 
-- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp`. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
+- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude` (the plugin and the Claude directory) or `https://app.alpinereach.io/api/mcp` (ChatGPT, and any assistant that should also start image and video generation). You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
@@ -40,7 +40,7 @@ Each tool says whether it only reads, changes or removes data, so your assistant
 3. Open Alpine Reach in the list and click Add.
 4. Click Connect next to `alpine-reach` and sign in with your Alpine Reach account.
 
-When the assistant first uses Alpine Reach, approve the workspaces it may use. To add only the connection without the skills, use Add, then Add custom connector, with the address above.
+When the assistant first uses Alpine Reach, approve the workspaces it may use. To add only the connection without the skills, use Add, then Add custom connector, with `https://app.alpinereach.io/api/mcp/claude`.
 
 **Claude Code:**
 
