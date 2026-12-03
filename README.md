@@ -49,7 +49,7 @@ claude plugin marketplace add Girolino/alpine-reach-plugin
 claude plugin install alpine-reach@alpine-reach
 ```
 
-Then type `/mcp` in Claude Code, choose `alpine-reach` and sign in. To get updates automatically, turn on auto-update for the `alpine-reach` marketplace in `/plugin`.
+Then type `/mcp` in Claude Code, choose `alpine-reach` and sign in. Then turn on automatic updates (see Keep it up to date below).
 
 **ChatGPT:** open Plugins, find Alpine Reach and click Install, then Connect and sign in. Until the listing is live, plans that allow custom connections can add it by hand with the address above.
 
@@ -60,6 +60,30 @@ codex plugin marketplace add Girolino/alpine-reach-plugin
 codex plugin add alpine-reach@alpine-reach
 codex mcp login alpine-reach
 ```
+
+## Keep it up to date
+
+New tools arrive by themselves: they are served by Alpine Reach. New skills arrive with a new plugin version, and most apps do not update a plugin from an outside marketplace unless you turn that on once.
+
+**Claude (desktop and web):** Customize, Plugins, open the `alpine-reach` marketplace and turn on **Sync automatically**. To update now, choose **Check for updates** on that marketplace, then quit and reopen the app: a running session keeps the version it started with. If the version or the Update button looks stuck (a known Claude issue), remove the marketplace and add `Girolino/alpine-reach-plugin` again.
+
+**Claude Code:** turn on automatic updates once: type `/plugin`, open the Marketplaces tab, select `alpine-reach` and turn on auto-update. To update now:
+
+```
+claude plugin marketplace update alpine-reach
+claude plugin update alpine-reach@alpine-reach
+```
+
+Then type `/reload-plugins` or start a new session. `claude plugin list` shows the version.
+
+**Codex:**
+
+```
+codex plugin marketplace upgrade
+codex plugin add alpine-reach@alpine-reach
+```
+
+Then start a new session.
 
 ## Signing in and approving
 
