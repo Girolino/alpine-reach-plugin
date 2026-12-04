@@ -11,7 +11,7 @@ Goal: a ready recipe ("make these three ads, sending people here") backed by ads
 
 1. Know the project. If no `projectId` is chosen yet, follow the alpine-reach-setup skill.
 2. For a creative recommendation, note what the person is selling: product type, price, audience. Ask only for what is missing and changes the answer (usually the price).
-3. Call `alpine_ads` with `{ "projectId": "...", "advertisers": 10, "longestRunning": 8 }`.
+3. Call `alpine_ads` with `{ "projectId": "...", "advertisers": 8, "longestRunning": 8 }`.
    - To study one competitor, pass `advertiser` with its name or Instagram handle.
    - For landing-page copy, visible prices, checkout terms or changes since the last capture, include `"includeDestinationEvidence": true` in that call. Read each advertiser’s `destinationEvidence`. To check an ad outside the sample, pass its numeric Ad Library ID as `destinationAdArchiveId` with that advertiser’s `trackedId`. Start the answer with the requested findings when the person asked for a page or checkout comparison.
    - `state: "no_tracked_advertisers"`: the workspace tracks no advertisers. Tell the person to add the competitors to the Watchlist in Alpine Reach and confirm their Facebook pages (or add them in Ads). The first read arrives with the next daily refresh. Stop there; do not guess.
