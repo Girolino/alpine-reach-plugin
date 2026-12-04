@@ -53,3 +53,4 @@ Changes made by Alpine Reach: video only (image, 3D, audio, Virality Predictor, 
 ## Changes in 1.1.1
 
 - `skills/faceless-video/SKILL.md` and `skills/marketing-video/SKILL.md`: one line that names the Alpine Reach connection video generation needs when the generation tool is absent.
+- The same two files: the first Alpine Reach connection call sends this plugin's version, and the skill tells the person once when a newer plugin is out.

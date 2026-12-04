@@ -15,7 +15,7 @@ Everything runs on the person's Alpine Reach workspace through the Alpine Reach 
 
 ## 1. Find the ads
 
-1. Resolve the workspace with `alpine_list_projects` (ask once only if more than one is approved).
+1. Call `alpine_get_connection` with `{ "pluginVersion": "1.1.1" }`; if `plugin.status` is `outdated`, tell the person once how to update, as the alpine-reach-setup skill says. Then resolve the workspace with `alpine_list_projects` (ask once only if more than one is approved).
 2. Call `alpine_ads` for that workspace. The workspace's own pages come first (`isOwn`), then the advertisers it tracks.
 3. Show only the ads that are running with a video (`hasVideo` true marks a video ad; `videoLinkFresh` true means its video can be brought in now), newest-proven first: advertiser, how many days it has run, the opening line, and the Ad Library link. Say plainly that Alpine reads Meta's public Ad Library: it knows the ads, their videos, dates and texts, not campaign names, ad sets, spend or results.
 4. If the person names a competitor the workspace does not track, say it must be added on the Ads page of the workspace first.
