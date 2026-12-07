@@ -26,7 +26,7 @@ If any Alpine Reach tool answers that the connection needs approval (`approval_r
 
 ## Step 0: Connection
 
-Before any other call, `alpine_get_connection` with `{ "pluginVersion": "1.1.1" }`; if `plugin.status` is `outdated`, tell the person once how to update, as the alpine-reach-setup skill says. The workspace must list `media:generate`; if it does not, `alpine_request_access` and give the person the approval link. If more than one workspace is approved, ask once which one (`alpine_list_projects`).
+Before any other call, `alpine_get_connection` with `{ "pluginVersion": "1.2.0" }`; if `plugin.status` is `outdated`, tell the person once how to update, as the alpine-reach-setup skill says. The workspace must list `media:generate`; if it does not, `alpine_request_access` and give the person the approval link. If more than one workspace is approved, ask once which one (`alpine_list_projects`).
 
 ## UX Rules
 

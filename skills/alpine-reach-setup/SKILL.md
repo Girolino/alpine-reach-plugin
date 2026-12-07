@@ -9,7 +9,7 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 
 ## Steps
 
-1. Check the input schema your assistant has for `alpine_get_connection`. If it lists `pluginVersion`, call the tool with `{ "pluginVersion": "1.1.1" }`. Otherwise call it with `{}`. When `outcome.plugin.status` is `outdated`, tell the person once that version `outcome.plugin.latestVersion` is available and give the steps from `outcome.plugin.update` for their app (`claude`, `claude_code` or `codex`). For any other result, including a response without `plugin`, continue with setup silently.
+1. Check the input schema your assistant has for `alpine_get_connection`. If it lists `pluginVersion`, call the tool with `{ "pluginVersion": "1.2.0" }`. Otherwise call it with `{}`. When `outcome.plugin.status` is `outdated`, tell the person once that version `outcome.plugin.latestVersion` is available and give the steps from `outcome.plugin.update` for their app (`claude`, `claude_code` or `codex`). For any other result, including a response without `plugin`, continue with setup silently.
 2. Call `alpine_list_projects` with `{}`.
    - If it returns projects, go to step 4.
    - If the result is `approval_required`, give the person the exact `approvalUrl` from the result and say what it asks for (`requestedCapabilities`). They open it while signed in to Alpine Reach, choose the workspaces and approve. Do not invent or shorten the link.

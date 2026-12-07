@@ -50,7 +50,7 @@ Changes made by Alpine Reach: video only (image, 3D, audio, Virality Predictor, 
 
 `skills/ad-variations` is written by Alpine Reach. Its recipe follows the public description of Higgsfield's Ad Multiplier skill at https://higgsfield.ai/skills/ad-multiplier; no files are copied from it.
 
-## Changes in 1.1.1
+## Changes in 1.2.0
 
 - `skills/faceless-video/SKILL.md` and `skills/marketing-video/SKILL.md`: one line that names the Alpine Reach connection video generation needs when the generation tool is absent.
 - The same two files: the first Alpine Reach connection call sends this plugin's version, and the skill tells the person once when a newer plugin is out.
