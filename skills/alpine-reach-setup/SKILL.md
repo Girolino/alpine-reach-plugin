@@ -12,11 +12,11 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 1. Check the input schema your assistant has for `alpine_get_connection`. If it lists `pluginVersion`, call the tool with `{ "pluginVersion": "1.2.0" }`. Otherwise call it with `{}`. When `outcome.plugin.status` is `outdated`, tell the person once that version `outcome.plugin.latestVersion` is available and give the steps from `outcome.plugin.update` for their app (`claude`, `claude_code` or `codex`). For any other result, including a response without `plugin`, continue with setup silently.
 2. Call `alpine_list_projects` with `{}`.
    - If it returns projects, go to step 4.
-   - If the result is `approval_required`, give the person the exact `approvalUrl` from the result and say what it asks for (`requestedCapabilities`). They open it while signed in to Alpine Reach, choose the workspaces and approve. Do not invent or shorten the link.
+   - If the result is `approval_required`, do not share that link yet: call `alpine_request_access` once with requestedCapabilities ["projects:read","accounts:read","analytics:read","content:read","content:write","memory:write","strategy:write","workflows:run","posts:read","posts:write","media:read","media:generate"] (the set every Alpine Reach skill uses, so one approval covers research, drafts, posts, uploads and media generation). Give the person the exact `approvalUrl` it returns and say it lets the assistant work in the workspaces they choose. They open it while signed in to Alpine Reach, choose the workspaces and approve. Do not invent or shorten the link.
    - If the result is an error with `nextAction: "reconnect"`, ask the person to reconnect the Alpine Reach connector in their assistant's connector settings and sign in with their Alpine Reach account.
 3. After they approve, call `alpine_list_projects` again.
 4. If there is one project, use it. If there are several, ask which one, by name. Keep its `projectId` for every later call in this conversation.
-5. When a tool later returns `approval_required` for more access (for example ads or analytics reading), share that new link the same way. The person approves only what is listed.
+5. When a tool later returns `approval_required` (a new workspace, or access the person left out), call `alpine_request_access` once with the same full set and that workspace's projectId, and share the one link it returns. Alpine keeps one waiting request per connection, so asking again updates that link instead of adding another.
 
 ## Calendar placement
 
