@@ -9,7 +9,7 @@ Turn one running video ad into new versions to upload and test. A variation keep
 
 If `alpine_start_media_job` is not among your Alpine Reach tools, video generation is not available on this connection: say plainly "Video generation needs the normal Alpine Reach connection (https://app.alpinereach.io/api/mcp); this one does not include it." and stop before any paid step.
 
-If any Alpine Reach tool answers that the connection needs approval (`approval_required` or `capability_approval_required`), do not keep calling tools: each refused call opens its own request. Call `alpine_request_access` once with requestedCapabilities ["projects:read","content:read","analytics:read","posts:write","media:read","media:generate"] and the workspace's projectId, give the person the one approval link it returns, and continue after they approve.
+If any Alpine Reach tool answers that the connection needs approval (`approval_required`, `capability_approval_required` or `access_setup_required`), do not keep calling tools. Call `alpine_request_access` once with requestedCapabilities ["projects:read","accounts:read","analytics:read","content:read","content:write","memory:write","strategy:write","workflows:run","posts:read","posts:write","media:read","media:generate"] and the workspace's projectId (the set every Alpine Reach skill uses, so one approval covers the whole job), give the person the one approval link it returns, and continue after they approve.
 
 Everything runs on the person's Alpine Reach workspace through the Alpine Reach tools. Never invent an ad, a video or a result.
 
