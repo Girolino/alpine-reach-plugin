@@ -28,6 +28,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 | Workspace | Projects, brand context, connected accounts, analytics of your own accounts, published content, research evidence | No |
 | Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, after your approval where Alpine Reach asks for it |
 | Memory and strategy | Proposals that you approve inside Alpine Reach | Yes, after your approval |
+| Tracking | Add accounts to your Watchlist and Meta advertisers to Ads, from the chat | Yes, with a receipt you can undo |
 
 Each tool says whether it only reads, changes or removes data, so your assistant can ask before acting. Paid work (draft generation) runs only when you ask for it and shows its cost first.
 
@@ -74,8 +75,8 @@ The assistant only receives data from the workspaces you approved, under your cu
 ## Troubleshooting
 
 - **"This sign-in has no Alpine Reach account yet":** sign in once at app.alpinereach.io with the same account, then reconnect.
-- **"Not in this workspace" for a link:** Alpine Reach answers about your own accounts, your Watchlist and its shared catalog. Add the account to your Watchlist; its posts arrive with the first read.
-- **No advertisers:** add your competitors to the Watchlist and confirm their Facebook pages in Ads.
+- **"Not in this workspace" for a link:** Alpine Reach answers about your own accounts, your Watchlist and its shared catalog. Ask the assistant to add the account to your Watchlist; it does so in the chat, and its posts arrive with the first read.
+- **No advertisers:** give the assistant each competitor's Meta Ad Library link and it starts tracking them in the chat. Every addition can be undone.
 - **Access changed:** open Settings, AI assistants, check the workspaces, and ask the assistant to connect again.
 
 ## Support

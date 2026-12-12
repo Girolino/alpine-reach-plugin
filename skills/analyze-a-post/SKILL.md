@@ -12,7 +12,7 @@ Goal: tell the person, in a few lines, whether this post beat its own account's 
 1. Know the project. If no `projectId` is chosen yet, follow the alpine-reach-setup skill.
 2. Call `alpine_analyze_link` with `{ "projectId": "...", "url": "<the link as pasted>" }`.
    - `state: "unsupported_link"` with `reason: "short_link"`: ask for the full address the short link opens. Other reasons: say which links work (public Instagram, TikTok, YouTube or LinkedIn post or profile).
-   - `state: "not_in_workspace"`: Alpine Reach has no stored posts for that account in this workspace. Tell the person to add the account to the Watchlist in Alpine Reach; its posts arrive with the first read. Stop there; do not guess numbers.
+   - `state: "not_in_workspace"`: Alpine Reach has no stored posts for that account in this workspace. Offer to add the account to the Watchlist from here. When the person agrees, call `alpine_watch_accounts` with `{ "projectId": "...", "idempotencyKey": "<new key>", "apply": "now", "items": [{ "platform": "...", "handle": "<the link or handle>" }] }` and report each row's `status`. On `status: "pending"`, retry with the same input and key. Tell the person it is done and that you can undo it: `alpine_undo_change_set` with the receipt's `changeSetId` removes only these additions. Its posts arrive with the first read; do not guess numbers before then.
 3. For a post, `post` holds its numbers and text. For a profile, `post` is null and `account` plus `bestPosts` carry the answer.
 
 ## 2. Read it

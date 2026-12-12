@@ -11,7 +11,7 @@ Goal: tell the person where they stand against the accounts they watch and what 
 
 1. Know the project. If no `projectId` is chosen yet, follow the alpine-reach-setup skill.
 2. Call `alpine_peers` with `{ "projectId": "..." }`. Add `platform` when the person names a network, `days` (14, 30 or 90) for the window, and `account` with a handle to see one peer's best posts.
-   - `state: "no_watched_accounts"`: the workspace watches no accounts. Tell the person to add the accounts to compare with in the Watchlist in Alpine Reach. Stop there.
+   - `state: "no_watched_accounts"`: the workspace watches no accounts. Ask which accounts to compare with (handles or profile links, up to ten) and add them from here: call `alpine_watch_accounts` with `{ "projectId": "...", "idempotencyKey": "<new key>", "apply": "now", "items": [{ "platform": "...", "handle": "..." }] }` and report each row's `status`. On `status: "pending"`, retry with the same input and key. Tell the person it is done and that you can undo it: `alpine_undo_change_set` with the receipt's `changeSetId` removes only these additions. The comparison is ready after the first read; stop there.
    - A platform with `status: "no_owned_account"`: the person's own account on that network is not connected; compare peers with each other only and say so.
    - `status: "too_few_peers"`: not enough active peers to rank; give the numbers without a rank.
    - `state: "no_match"` in account mode: offer handles from `watched`.
