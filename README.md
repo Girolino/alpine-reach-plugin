@@ -13,7 +13,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 
 ## What is inside
 
-- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude` (the plugin and the Claude directory) or `https://app.alpinereach.io/api/mcp` (ChatGPT, and any assistant that should also start image and video generation). You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
+- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude`, declared in this plugin. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
@@ -40,7 +40,7 @@ Each tool says whether it only reads, changes or removes data, so your assistant
 3. Open Alpine Reach in the list and click Add.
 4. Click Connect next to `alpine-reach` and sign in with your Alpine Reach account.
 
-When the assistant first uses Alpine Reach, approve the workspaces it may use. To add only the connection without the skills, use Add, then Add custom connector, with `https://app.alpinereach.io/api/mcp/claude`.
+When the assistant first uses Alpine Reach, approve the workspaces it may use.
 
 **Claude Code:**
 
@@ -50,16 +50,6 @@ claude plugin install alpine-reach@alpine-reach
 ```
 
 Then type `/mcp` in Claude Code, choose `alpine-reach` and sign in. To get updates automatically, turn on auto-update for the `alpine-reach` marketplace in `/plugin`.
-
-**ChatGPT:** open Plugins, find Alpine Reach and click Install, then Connect and sign in. Until the listing is live, plans that allow custom connections can add it by hand with the address above.
-
-**Codex:**
-
-```
-codex plugin marketplace add Girolino/alpine-reach-plugin
-codex plugin add alpine-reach@alpine-reach
-codex mcp login alpine-reach
-```
 
 ## Signing in and approving
 
