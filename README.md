@@ -13,7 +13,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 
 ## What is inside
 
-- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude`, declared in this plugin. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
+- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude`, declared in this plugin. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them.
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
@@ -31,29 +31,9 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 
 Each tool says whether it only reads, changes or removes data, so your assistant can ask before acting. Paid work (draft generation) runs only when you ask for it and shows its cost first.
 
-## Install
-
-**Claude (desktop and web):**
-
-1. Open Customize, then Plugins. Click Add, then Add marketplace, then Add from a repository.
-2. Enter `Girolino/alpine-reach-plugin`, keep Sync automatically on and click Sync.
-3. Open Alpine Reach in the list and click Add.
-4. Click Connect next to `alpine-reach` and sign in with your Alpine Reach account.
-
-When the assistant first uses Alpine Reach, approve the workspaces it may use.
-
-**Claude Code:**
-
-```
-claude plugin marketplace add Girolino/alpine-reach-plugin
-claude plugin install alpine-reach@alpine-reach
-```
-
-Then type `/mcp` in Claude Code, choose `alpine-reach` and sign in. To get updates automatically, turn on auto-update for the `alpine-reach` marketplace in `/plugin`.
-
 ## Signing in and approving
 
-1. Sign in with the account you use in Alpine Reach. If you have never used Alpine Reach with that account, sign in at [app.alpinereach.io](https://app.alpinereach.io) once first.
+1. Click Connect next to `alpine-reach` and sign in with the account you use in Alpine Reach. If you have never used Alpine Reach with that account, sign in at [app.alpinereach.io](https://app.alpinereach.io) once first.
 2. The first time the assistant needs your data, it gives you an Alpine Reach link. Open it and approve the workspaces it may use. Alpine Reach preselects the workspaces where you are a member.
 3. To change or remove access later: Alpine Reach, Settings, AI assistants.
 
