@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repair Product Label"
+  short_description: "Restore real packaging artwork in existing video"
+  default_prompt: "Use $repair-product-label to correct this video with the approved pack art while preserving the original scene, timing and audio."

@@ -19,6 +19,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
   - `peer-benchmark`: compare your account with the accounts you watch and learn from their best posts.
   - `analyze-a-post`: take any post or profile link and say how it did against its account's normal, why, and how to make one like it.
+  - `repair-product-label` restores approved packaging artwork in existing footage on a host with local video tools.
 
 ### Tools
 
