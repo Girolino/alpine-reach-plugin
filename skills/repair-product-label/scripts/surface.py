@@ -13,7 +13,34 @@ def _subdivide(grid):
     return result
 
 
-def _map(grid, width, height, shape):
+def _coverage(local, uv, mapping, inside):
+    """Fractional edge coverage from distance to the projected perimeter."""
+    def ring(points):
+        return np.concatenate((points[0], points[1:, -1], points[-1, -2::-1], points[-2:0:-1, 0]))
+
+    outline, tex = ring(local), ring(uv)
+    coverage = inside.astype(np.float32)
+    nearest = np.full(inside.shape, .5, np.float32)
+    for k, end in enumerate(outline):
+        start = outline[k - 1]
+        left, top = np.maximum(0, np.floor(np.minimum(start, end) - .5)).astype(int)
+        right, bottom = np.minimum(inside.shape[::-1], np.ceil(np.maximum(start, end) + 1)).astype(int)
+        if right <= left or bottom <= top:
+            continue
+        area = np.s_[top:bottom, left:right]
+        y, x = np.mgrid[area].astype(np.float32)
+        dx, dy = end - start
+        t = np.clip(((x - start[0]) * dx + (y - start[1]) * dy) / (dx*dx + dy*dy), 0, 1)
+        d = np.hypot(x - start[0] - dx*t, y - start[1] - dy*t)
+        closer = d < nearest[area]
+        nearest[area][closer] = d[closer]
+        coverage[area][closer] = .5 + np.where(inside[area][closer], 1, -1) * d[closer]
+        outside = closer & ~inside[area]
+        mapping[area][outside] = tex[k-1] + t[outside, None] * (tex[k] - tex[k-1])
+    return coverage
+
+
+def _map(grid, width, height, shape, radius):
     """Map pixel centres back to artwork. Reject folded cells before clipping."""
     planar = grid.shape[:2] == (2, 2)
     if not planar:
@@ -27,19 +54,26 @@ def _map(grid, width, height, shape):
     if not np.all(winding > 0):
         raise ValueError("Folded or reversed surface. Split visible faces and recheck pins.")
 
-    x0, y0 = np.maximum(np.floor(grid.min((0, 1))) - 2, 0).astype(int)
-    x1, y1 = np.minimum(np.ceil(grid.max((0, 1))) + 3, shape[1::-1]).astype(int)
+    low = np.floor(grid.min((0, 1))).astype(int)
+    high = np.ceil(grid.max((0, 1))).astype(int) + 1
+    x0, y0 = np.maximum(low - radius, 0)
+    x1, y1 = np.minimum(high + radius, shape[1::-1])
     if x1 <= x0 or y1 <= y0:
         raise ValueError("Surface outside the frame. Skip invisible frames explicitly.")
     roi = np.s_[y0:y1, x0:x1]
-    local = grid - np.array([x0, y0], np.float32)
-    size = (y1 - y0, x1 - x0)
+    local = grid - np.array([x0 - radius, y0 - radius], np.float32)
+    size = (y1 - y0 + 2*radius, x1 - x0 + 2*radius)
     u, v = np.meshgrid(np.linspace(0, width - 1, cols), np.linspace(0, height - 1, rows))
     uv = np.stack((u, v), -1).astype(np.float32)
     if planar:
         transform = cv.getPerspectiveTransform(local.reshape(4, 2), uv.reshape(4, 2))
         pixels = np.indices(size, dtype=np.float32)[::-1].transpose(1, 2, 0).copy()
-        return roi, cv.perspectiveTransform(pixels, transform)
+        mapping = cv.perspectiveTransform(pixels, transform)
+        inside = np.ones(size, bool)
+        for start, (vx, vy) in zip(cells[0, 0], edges[0, 0]):
+            x, y = start - [x0 - radius, y0 - radius]
+            inside &= vx * (pixels[..., 1] - y) >= vy * (pixels[..., 0] - x)
+        return roi, mapping, _coverage(local, uv, mapping, inside)
 
     # A shared inverse map avoids blending twice along triangle boundaries.
     mapping = np.full((*size, 2), -10, np.float32)
@@ -59,7 +93,7 @@ def _map(grid, width, height, shape):
                 mapping[top:bottom, left:right][inside] = (
                     texture[0] + weights[inside] @ (texture[1:] - texture[0])
                 )
-    return roi, mapping
+    return roi, mapping, _coverage(local, uv, mapping, mapping[..., 0] > -1)
 
 
 def composite(frame, artwork, pins, *, clean=None, erase=None, holdout=None,
@@ -87,13 +121,17 @@ def composite(frame, artwork, pins, *, clean=None, erase=None, holdout=None,
         raise ValueError("Expected a finite nonnegative full frame light map")
 
     h, w = artwork.shape[:2]
-    roi, mapping = _map(grid, w, h, frame.shape)
+    radius = int(np.ceil(4 * softness))
+    roi, mapping, coverage = _map(grid, w, h, frame.shape, radius)
     alpha = (artwork[:, :, 3:4].astype(np.float32) / 255 if artwork.shape[2] == 4
              else np.ones((h, w, 1), np.float32))
     premult = np.concatenate((artwork[:, :, :3] * alpha, alpha), axis=2)
-    layer = cv.remap(premult, mapping, None, cv.INTER_LINEAR, borderMode=cv.BORDER_CONSTANT)
+    layer = cv.remap(premult, mapping, None, cv.INTER_LINEAR, borderMode=cv.BORDER_REPLICATE)
+    layer *= coverage[..., None]
     if softness:
-        layer = cv.GaussianBlur(layer, (0, 0), softness, borderType=cv.BORDER_CONSTANT)
+        side = 2 * radius + 1
+        layer = cv.GaussianBlur(layer, (side, side), softness, borderType=cv.BORDER_CONSTANT)
+        layer = layer[radius:-radius, radius:-radius]
     if light is not None:
         factor = light[roi]
         layer[:, :, :3] *= factor[..., None] if factor.ndim == 2 else factor

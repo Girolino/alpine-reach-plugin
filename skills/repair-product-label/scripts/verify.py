@@ -21,24 +21,31 @@ def evidence(path):
                   "pixel aspect": video.sample_aspect_ratio,
                   "colour": (video.color_range, video.color_primaries, video.color_trc, video.colorspace)}
         audio = list(media.streams.audio)
-        result["audio formats"] = [(s.codec_context.name, s.rate, s.layout.name) for s in audio]
+        result["audio formats"] = [(s.codec_context.name, s.rate, s.layout.name, s.codec_context.extradata) for s in audio]
         hashes = {s.index: hashlib.sha256() for s in audio}
         timing = hashlib.sha256()
         count = 0
-        rotations = set()
+        display = hashlib.sha256()
         for packet in media.demux([video, *audio]):
             if packet.stream.index in hashes:
                 if packet.size:
                     stamp(hashes[packet.stream.index], packet, packet.size)
-                    hashes[packet.stream.index].update(bytes(packet))
+                    digest = hashes[packet.stream.index]
+                    trim = packet.get_sidedata("skip_samples")
+                    digest.update(bytes(trim)[:8].ljust(8, bytes(1)))
+                    digest.update(bytes(packet))
             else:
                 for frame in packet.decode():
                     stamp(timing, frame, count)
-                    rotations.add(frame.rotation)
+                    matrix = next((bytes(data) for kind, data in frame.side_data.items()
+                                   if kind.name == "DISPLAYMATRIX"), b"")
+                    properties = (frame.width, frame.height, frame.color_range, frame.color_primaries,
+                                  frame.color_trc, frame.colorspace, frame.rotation, matrix)
+                    display.update(repr(properties).encode())
                     count += 1
         if not count:
             raise ValueError("No decoded video frames")
-        result.update(frames=count, rotations=rotations, timeline=timing.hexdigest(),
+        result.update(frames=count, display=display.hexdigest(), timeline=timing.hexdigest(),
                       audio=[h.hexdigest() for h in hashes.values()])
         return result
 

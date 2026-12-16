@@ -39,6 +39,18 @@ class SurfaceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             composite(frame, art, grid[::-1])
 
+    def test_horizon_crop_and_fractional_coverage(self):
+        black = np.zeros((90, 100, 3), np.uint8)
+        white = np.full((31, 31, 3), 255, np.uint8)
+        steep = [[(45, 30), (55, 30)], [(10, 44), (90, 44)]]
+        self.assertEqual(composite(black, white, steep, softness=0)[28].max(), 0)
+        wide = [[(-20, -20), (120, -20)], [(-20, 110), (120, 110)]]
+        self.assertEqual(composite(black, white, wide, softness=3).min(), 255)
+        pins = np.float32([[(20, 10), (50, 10), (80, 10)], [(20, 60), (50, 60), (80, 60)]])
+        a = composite(black, white, pins)
+        b = composite(black, white, pins + [0.01, 0])
+        self.assertLessEqual(cv.absdiff(a, b).max(), 4)
+
     def test_motion_and_lost_texture(self):
         previous = np.random.default_rng(7).integers(0, 256, (200, 260, 3), dtype=np.uint8)
         current = cv.warpAffine(previous, np.float32([[1, 0, 4], [0, 1, 3]]), (260, 200))
