@@ -63,7 +63,11 @@ codex mcp login alpine-reach
 
 ## Keep it up to date
 
-New tools arrive by themselves: they are served by Alpine Reach. New skills arrive with a new plugin version, and most apps do not update a plugin from an outside marketplace unless you turn that on once.
+Alpine Reach updates existing tools on the server. Your assistant decides when to reload its tool list. If a new tool is missing, refresh the Alpine connector's tools or ask your workspace administrator to enable it. Your project access stays in place.
+
+Approve your workspace once in Alpine Reach. The assistant reuses that access. A new workspace or activity may need another approval. If the chat offers an Alpine confirmation, open it there. Otherwise use the direct Alpine link.
+
+Skills update with the plugin. Turn on marketplace updates where available.
 
 **Claude (desktop and web):** Customize, Plugins, open the `alpine-reach` marketplace and turn on **Sync automatically**. To update now, choose **Check for updates** on that marketplace, then quit and reopen the app: a running session keeps the version it started with. If the version or the Update button looks stuck (a known Claude issue), remove the marketplace and add `Girolino/alpine-reach-plugin` again.
 

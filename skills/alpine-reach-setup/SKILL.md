@@ -9,13 +9,15 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 
 ## Steps
 
-1. Call `alpine_list_projects` with `{}`.
-   - If it returns projects, go to step 3.
-   - If the result is `approval_required`, give the person the exact `approvalUrl` from the result and say what it asks for (`requestedCapabilities`). They open it while signed in to Alpine Reach, choose the workspaces and approve. Do not invent or shorten the link.
-   - If the result is an error with `nextAction: "reconnect"`, ask the person to reconnect the Alpine Reach connector in their assistant's connector settings and sign in with their Alpine Reach account.
-2. After they approve, call `alpine_list_projects` again.
-3. If there is one project, use it. If there are several, ask which one, by name. Keep its `projectId` for every later call in this conversation.
-4. When a tool later returns `approval_required` for more access (for example ads or analytics reading), share that new link the same way. The person approves only what is listed.
+1. Reuse the approved project for this task. On first use or a project switch, call `alpine_list_projects` with `{}`. Use a sole project automatically only when it matches the request or the person named no target. If there are several plausible matches, ask which one. Never substitute another project, guess an ID or disclose a workspace outside the result.
+2. If the target is absent, check `alpine_get_connection` once. For `other_login` ask the person to switch to the intended Alpine login. For `role_limit` explain what the role cannot do. For `reconnect` use the assistant's sign-in. A missing tool needs the separate check below.
+3. For a missing workspace, call `alpine_request_access` once with `projectIds: []` so the person can choose in Alpine. For a missing permission on a visible workspace, pass only its exact ID. Use the advertised `requestedCapabilities` for the task. For example, use `["projects:read"]` for general setup. A general request asks to connect within the person’s role. For Watchlist additions alone use only `watchlist:write` if advertised. If that option is missing, refresh discovery first. If still absent, stop and explain the limitation. Never request permission to edit posts as a workaround. An existing post editor can already add profiles.
+4. Use the built-in Alpine confirmation when offered. Otherwise show the exact returned `approvalUrl` once with a short explanation of the access. Use the Watchlist-only note if present. Never invent a link. Stop on decline or cancellation. A chat reply or opening the page cannot grant access.
+5. After approval, call `alpine_list_projects` again. Resume only for the intended project and effective permissions, including Watchlist grants in the additional result text. Preserve the original request and any idempotency key. Keep existing action confirmations and cost approvals. If access is still missing, explain the unresolved step without another automatic request.
+
+## Missing tools
+
+If the task needs a tool you cannot see, call `alpine_get_connection` once and compare the tool's name with live guidance for this endpoint. If the host offers tool discovery, reload its list once and retry discovery. If the tool remains missing, check the connector's tool settings or ask for a refresh by its administrator. Do not request another project grant, reinstall a working plugin or substitute a broader write. Never claim a tool ran until its receipt arrives.
 
 ## Calendar placement
 
