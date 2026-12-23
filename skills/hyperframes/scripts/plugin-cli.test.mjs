@@ -27,7 +27,7 @@ function fixture(t, manifest = "plugin.json", version = "1.2.3", bundle = "plugi
   }
   const launcher = join(root, "skills/hyperframes/scripts/plugin-cli.mjs");
   copyFileSync(new URL("./plugin-cli.mjs", import.meta.url), launcher);
-  for (const lib of ["main-module.mjs", "windows-exe-search.mjs"]) {
+  for (const lib of ["main-module.mjs", "setup-retry.mjs", "windows-exe-search.mjs"]) {
     copyFileSync(
       new URL(`./lib/${lib}`, import.meta.url),
       join(root, "skills/hyperframes/scripts/lib", lib),
