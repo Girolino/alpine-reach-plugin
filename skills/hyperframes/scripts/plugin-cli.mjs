@@ -170,11 +170,9 @@ export function invocation(
   }
   const cliArgs = ["--yes", release ? `hyperframes@${release}` : STANDALONE_CLI, ...args];
   const cliEnv = { ...childEnv, HYPERFRAMES_PLUGIN_CWD: cwd };
-  // Alpine Reach change: on a Mac, macOS confirms each face before `check` reports text over it.
-  if (version && platform === "darwin" && commandOf(args) === "check") {
-    const hook = new URL("./lib/mac-face-check.mjs", import.meta.url).href;
-    // Part of what HyperFrames remembers a passed check by, so an older answer with a hand in it is not reused.
-    cliEnv.HYPERFRAMES_ALPINE_FACES = "1";
+  // Alpine Reach change: `check` also confirms faces with macOS and notes late titles (lib/check-additions.mjs).
+  if (version && commandOf(args) === "check") {
+    const hook = new URL("./lib/check-additions.mjs", import.meta.url).href;
     cliEnv.NODE_OPTIONS = [cliEnv.NODE_OPTIONS, `--import=${hook}`].filter(Boolean).join(" ");
   }
   const npxCwd = npmCwd ?? npmFolder();
@@ -203,6 +201,7 @@ if (isMainModule(import.meta.url)) {
         });
       process.exitCode = (await runRepaired(args, (each) => invocation(each))).code;
     } else {
+      const since = Date.now();
       const command = invocation(args);
       const result = spawnSync(command.command, command.args, {
         cwd: command.cwd,
@@ -212,6 +211,10 @@ if (isMainModule(import.meta.url)) {
       });
       if (result.error) throw result.error;
       process.exitCode = result.status ?? 1;
+      if (result.status === 0 && commandOf(args) === "transcribe") {
+        const { addTimes } = await import("./lib/transcribe-times.mjs");
+        await addTimes(args, { since });
+      }
     }
   } catch (error) {
     console.error(error.message);

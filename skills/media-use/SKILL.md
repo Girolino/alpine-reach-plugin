@@ -27,7 +27,7 @@ It prints one line, `resolved <id> → <path> (<type>, <metadata>)`. List reusab
 | Logos (`logo`) | theSVG, GitHub avatar, favicon; never redrawn | | |
 | Voiceover (`voice`) | Voice Turbo, Free plan: 3 min a month | Voice Turbo on a paid plan, other HeyGen voices, clones | `npx hyperframes tts` (Kokoro on device) |
 | A presenter, shots, lipsync | | `--type avatar`, `video`, `lipsync` | LTX shots, if installed |
-| Transcripts | `npx hyperframes transcribe` (Parakeet or whisper) | | |
+| Transcripts | `npx hyperframes transcribe` (Parakeet or whisper); cut and time by each word's `voiceStart` and `voiceEnd` | | |
 | Cutouts | | Video: `--type cutout` | `npx hyperframes remove-background` |
 | Grades, LUTs, looks | `npx hyperframes media-treatment` | | |
 

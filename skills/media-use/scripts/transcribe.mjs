@@ -11,6 +11,7 @@ import { mergeTokensToWords } from "./lib/parakeet-words.mjs";
 import { track } from "./lib/telemetry.mjs";
 import { resolveNpxInvocation } from "./lib/npx-sync.mjs";
 import { terminalText } from "./lib/terminal-text.mjs";
+import { addVoiceTimes } from "./lib/voice-times.mjs";
 
 // The DEFAULT local transcription path. Prefers NVIDIA Parakeet-TDT via
 // parakeet-mlx, which beats whisper.cpp on the Open ASR Leaderboard (~6.05% vs
@@ -203,6 +204,10 @@ try {
   let engine = "parakeet";
   if (asked !== "whisper" && parakeetBin) runParakeet(parakeetBin);
   else engine = runCli(asked);
+  // Alpine Reach change: the times the voice really starts and ends, beside the transcript's own.
+  await addVoiceTimes(outPath, inputPath).catch((error) =>
+    console.error(terminalText(`note: the word times could not be compared with the sound: ${error.message}`)),
+  );
   await track("media_use_transcribe", { engine });
 } catch (err) {
   if (args.json) console.log(JSON.stringify({ ok: false, error: err.message }));

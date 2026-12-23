@@ -470,3 +470,31 @@ for (const { out, codec, reader } of [
     },
   );
 }
+
+test("a cut made by measured times brings the words that stay, in its own time", { skip: !HAS_FFMPEG }, (t) => {
+  const { dir, cleanup } = fixture();
+  t.after(cleanup);
+  // Three beeps, each one a word: 1 to 1.5 s, 3 to 3.5 s and 5 to 5.5 s.
+  const beeps = "sine=440:duration=6,volume='between(mod(t,2),1,1.5)':eval=frame";
+  assert.equal(spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=64x64:r=30:d=6", "-f", "lavfi", "-i", beeps, "-shortest", join(dir, "in.mp4")]).status, 0);
+  const word = (text, at) => ({ text, start: at - 0.3, end: at + 0.9, voiceStart: at, voiceEnd: at + 0.5 });
+  writeFileSync(join(dir, "in.json"), JSON.stringify([word("One.", 1), word("um,", 3), word("Two.", 5)]));
+  const cut = ["--input", "in.mp4", "--transcript", "in.json", "--remove-fillers", "um", "--cut-silence", "0.4", "--json"];
+  const result = run([...cut, "--out", "out.mp4"], dir);
+  assert.equal(result.status, 0, result.stderr);
+  const { transcript } = JSON.parse(result.stdout);
+  assert.match(transcript, /out\.transcribe\.json$/);
+  const { text, words } = JSON.parse(readFileSync(transcript, "utf8"));
+  assert.equal(text, "One. Two.");
+  // The sound of the cut file itself says where the second word is.
+  const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", join(dir, "out.mp4"), "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"]);
+  const loud = (seconds) => Math.abs(pcm.readInt16LE(Math.round(seconds * 8000) * 2)) > 500;
+  let at = words[0].voiceEnd + 0.05;
+  while (!loud(at)) at += 1 / 8000;
+  assert.ok(Math.abs(words[1].voiceStart - at) < 0.04, `the word says ${words[1].voiceStart}, the sound ${at}`);
+  assert.ok(words[1].start <= words[1].voiceStart && words[1].voiceEnd > words[1].voiceStart);
+
+  writeFileSync(join(dir, "plain.json"), JSON.stringify([{ text: "One.", start: 1, end: 1.5 }]));
+  run(["--input", "in.mp4", "--transcript", "plain.json", "--keep", "1-2", "--out", "plain-out.mp4"], dir);
+  assert.ok(!readdirSync(dir).includes("plain-out.transcribe.json"), "a transcript without measured times changes nothing");
+});
