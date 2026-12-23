@@ -13,7 +13,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 
 ## What is inside
 
-- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude`, declared in this plugin. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them.
+- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp/claude`, declared in this plugin. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. The tools run on Alpine Reach's own server.
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
@@ -26,14 +26,16 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 | --- | --- | --- |
 | Answers | Competitor ads on Meta, comparison with watched accounts, analysis of a post or profile link | No |
 | Workspace | Projects, brand context, connected accounts, analytics of your own accounts, published content, research evidence | No |
-| Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, after your approval where Alpine Reach asks for it |
-| Memory and strategy | Proposals that you approve inside Alpine Reach | Yes, after your approval |
+| Watchlist and ads tracking | Add accounts to your Watchlist and advertisers to track | Yes, when you ask. It can be undone from the chat |
+| Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, when you ask, and after your approval where Alpine Reach asks for it. Nothing is published |
+| Memory and strategy | Proposals, and applying them when you ask | Yes, when you ask or after you approve them in Alpine Reach. Changes made from the chat can be undone |
+| Permanent removals and review verdicts | Remove memories and draft versions, approve or return posts | Yes, only after your approval inside Alpine Reach |
 
 Each tool says whether it only reads, changes or removes data, so your assistant can ask before acting. Paid work (draft generation) runs only when you ask for it and shows its cost first.
 
 ## Signing in and approving
 
-1. Click Connect next to `alpine-reach` and sign in with the account you use in Alpine Reach. If you have never used Alpine Reach with that account, sign in at [app.alpinereach.io](https://app.alpinereach.io) once first.
+1. Click Connect next to `alpine-reach` and sign in with the account you use in Alpine Reach. If that account has no Alpine Reach workspace yet, the assistant gives you a link to create one.
 2. The first time the assistant needs your data, it gives you an Alpine Reach link. Open it and approve the workspaces it may use. Alpine Reach preselects the workspaces where you are a member.
 3. To change or remove access later: Alpine Reach, Settings, AI assistants.
 
@@ -43,7 +45,7 @@ The assistant only receives data from the workspaces you approved, under your cu
 
 ## Troubleshooting
 
-- **"This sign-in has no Alpine Reach account yet":** sign in once at app.alpinereach.io with the same account, then reconnect.
+- **"This sign-in has no Alpine Reach account yet":** open the link in the message, choose Continue with the same account and name your workspace. Then connect again.
 - **"Not in this workspace" for a link:** Alpine Reach answers about your own accounts, your Watchlist and its shared catalog. Add the account to your Watchlist; its posts arrive with the first read.
 - **No advertisers:** add your competitors to the Watchlist and confirm their Facebook pages in Ads.
 - **Access changed:** open Settings, AI assistants, check the workspaces, and ask the assistant to connect again.
