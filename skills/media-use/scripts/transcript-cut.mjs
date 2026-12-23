@@ -6,16 +6,18 @@ import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { compileCutList } from "./lib/cutlist.mjs";
+import { compileCutList, wordsAfterCut } from "./lib/cutlist.mjs";
 import {
   assertLiteralMediaPath,
   partsListInput,
   selfContainedInput,
 } from "./lib/literal-media-input.mjs";
+import { replaceFile } from "./lib/link-safe-write.mjs";
 import { ownFolder } from "./lib/manifest.mjs";
 import { fadeFilterFor } from "./lib/transcriptCutFade.mjs";
 import { track } from "./lib/telemetry.mjs";
 import { terminalText } from "./lib/terminal-text.mjs";
+import { normalizeWords } from "./lib/words.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -105,6 +107,7 @@ function run() {
   const tmpDir = mkdtempSync(join(tmpdir(), "media-use-cut-"));
   // The encode lands in a new private folder beside --out, so nothing already next to it is written through.
   let outDir = null;
+  let lengths = null;
   const keptSeconds = sumDurations(segments);
 
   try {
@@ -137,6 +140,9 @@ function run() {
       cutSegment(inputPath, segment, out, args.copy, fade);
       return out;
     });
+    // Alpine Reach change: with measured times, the cut file gets its own transcript below.
+    if (!args.copy && normalizeWords(transcript).some((word) => word.voiceStart !== undefined))
+      lengths = parts.map(probeDuration);
     const listPath = join(tmpDir, "list.txt");
     writeFileSync(
       listPath,
@@ -166,6 +172,13 @@ function run() {
     if (outDir) rmSync(outDir, { recursive: true, force: true });
   }
 
+  let cutTranscript = null;
+  if (lengths) {
+    cutTranscript = `${outPath.slice(0, outPath.length - extname(outPath).length)}.transcribe.json`;
+    const words = wordsAfterCut(transcript, segments, lengths);
+    replaceFile(cutTranscript, JSON.stringify({ text: words.map((word) => word.text).join(" "), words }, null, 2));
+  }
+
   // Stream copy can only cut on keyframes; on sparse-keyframe footage the snap
   // can silently swallow the whole cut. Compare, then surface the drift in BOTH
   // the stderr warning (human) and the --json result (pipelines).
@@ -191,6 +204,7 @@ function run() {
         segments,
         kept_s: round3(keptSeconds),
         total_s: round3(totalSeconds),
+        ...(cutTranscript && { transcript: cutTranscript }),
         ...(copyDrift && { copy_drift: copyDrift }),
       }),
     );
@@ -204,6 +218,7 @@ function run() {
       )}s)`,
     ),
   );
+  if (cutTranscript) console.log(terminalText(`words of the cut, in its own time: ${cutTranscript}`));
   console.log(terminalText(`next: resolve --from ${outPath} --type <type>`));
 }
 

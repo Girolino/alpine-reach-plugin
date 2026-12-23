@@ -32,6 +32,27 @@ export function compileCutList(transcript, opts = {}) {
   return finalizeKept(invertRanges(mergedRemovals, duration));
 }
 
+// Alpine Reach addition: the words that stay, in the time of the cut file. `lengths` are the real lengths of
+// the kept parts, which end on whole frames.
+export function wordsAfterCut(transcript, segments, lengths) {
+  const words = normalizeWords(transcript);
+  let passed = 0;
+  return segments.flatMap(({ start, end }, i) => {
+    const move = (time) => round3(passed + Math.min(Math.max(time, start), end) - start);
+    const kept = words
+      .filter((word) => {
+        const middle = ((word.voiceStart ?? word.start) + (word.voiceEnd ?? word.end)) / 2;
+        return middle >= start && middle < end;
+      })
+      .map(({ id: _id, text, ...times }) => ({
+        text,
+        ...Object.fromEntries(Object.entries(times).map(([name, time]) => [name, move(time)])),
+      }));
+    passed += lengths[i];
+    return kept;
+  });
+}
+
 function hasRemovalSource(opts) {
   return (
     opts.remove != null ||

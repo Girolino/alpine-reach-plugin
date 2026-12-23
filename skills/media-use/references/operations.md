@@ -165,7 +165,10 @@ resolve --from talk.cut.mp4 --type video
 ```
 
 With `voiceStart` and `voiceEnd` in the transcript, `--cut-silence`, `--remove-fillers` and
-`--remove-words` cut at the voice, so a kept part does not open with silence.
+`--remove-words` cut at the voice, so a kept part does not open with silence. The words that
+stay are written beside the cut, in its own time (`talk.cut.transcribe.json`). Use them for
+captions and titles instead of transcribing the cut again, and keep the file beside the
+recording it belongs to: `check` reads it to find titles that come after their words.
 
 Use `--plan` first when you want to inspect the kept segment JSON before encoding.
 
