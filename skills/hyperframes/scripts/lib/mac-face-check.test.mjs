@@ -36,6 +36,18 @@ test("one group macOS cannot look at does not cost the others", async () => {
   assert.deepEqual(result.filter((sample) => sample.boxes.length > 0).map((sample) => sample.frame), many.slice(16, 32).map((sample) => sample.frame));
 });
 
+test("a slow Mac stops looking before HyperFrames gives up on the check", async () => {
+  const many = Array.from({ length: 300 }, (_, frame) => ({ frame, boxes: [hand], picture }));
+  let looks = 0;
+  const result = await confirmFaces(many, async () => {
+    looks++;
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    throw new Error("too slow");
+  }, 50);
+  assert.equal(looks, 2);
+  assert.equal(result.filter((sample) => sample.boxes.length > 0).length, 300);
+});
+
 test("macOS answers for grey pictures sent through the pipe", { skip: process.platform !== "darwin" }, async () => {
   const blank = { px: Buffer.alloc(320 * 240, 128), w: 320, h: 240 };
   const result = await confirmFaces([{ frame: 0, boxes: [hand], picture: blank }, { frame: 1, boxes: [face], picture: blank }]);

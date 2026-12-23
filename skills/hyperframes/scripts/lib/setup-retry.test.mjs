@@ -63,10 +63,16 @@ test("a render that fails for another reason runs once", async () => {
 });
 
 test("words in the project that look like a missing browser never run a command twice", async () => {
-  const { ran, answers, go } = play([broke, { ...worked, said: "Source:  cache" }, worked]);
+  const { ran, answers, go } = play([{ ...broke, said: '"text": "Browser not available"' }, worked]);
   assert.equal((await go("check", "--json")).code, 1);
-  assert.deepEqual(ran, ["check --json", "browser ensure"]);
+  assert.deepEqual(ran, ["check --json"]);
   assert.deepEqual(answers, [0]);
+});
+
+test("a command runs again when another one finished the download meanwhile", async () => {
+  const { ran, go } = play([broke, { ...worked, said: "Source:  cache" }, worked]);
+  assert.equal((await go("render")).code, 0);
+  assert.equal(ran.length, 3);
 });
 
 test("a damaged browser is replaced with the same retries", async () => {
@@ -80,6 +86,7 @@ test("only downloads and commands that need the browser are watched", () => {
   assert.equal(downloadName(["browser", "path"]), undefined);
   assert.equal(downloadName(["browser", "ensure", "--help"]), undefined);
   assert.equal(usesBrowser(["preview"]), false);
+  assert.equal(usesBrowser(["capture", "https://example.com"]), false);
   assert.equal(usesBrowser(["--json", "check"]), true);
 });
 

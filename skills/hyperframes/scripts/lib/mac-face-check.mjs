@@ -21,6 +21,8 @@ const EDITS = [
 ];
 const HYPERFRAMES_FILE = /\/hyperframes\/dist\/(?:chunk|textOverFace)-[\w-]+\.js$/;
 const LOOK_MS = 20_000;
+// HyperFrames ends a check that says nothing for 120 s, so the whole second look stays well below that.
+const ALL_MS = 40_000;
 const GROUP = 16;
 const GROUPS_AT_ONCE = 2;
 
@@ -67,12 +69,13 @@ function look(pictures) {
 }
 
 /** `samples` is HyperFrames' own answer: the boxes of each frame it read, with that frame's picture. */
-export async function confirmFaces(samples, lookAt = look) {
+export async function confirmFaces(samples, lookAt = look, allMs = ALL_MS) {
+  const until = Date.now() + allMs;
   const withFace = samples.filter((sample) => sample.boxes.length > 0 && sample.picture);
   const groups = [];
   for (let i = 0; i < withFace.length; i += GROUP) groups.push(withFace.slice(i, i + GROUP));
   const seen = new Map();
-  for (let i = 0; i < groups.length; i += GROUPS_AT_ONCE) {
+  for (let i = 0; i < groups.length && Date.now() < until; i += GROUPS_AT_ONCE) {
     await Promise.all(
       groups.slice(i, i + GROUPS_AT_ONCE).map(async (group) => {
         // One slow group never costs the others.

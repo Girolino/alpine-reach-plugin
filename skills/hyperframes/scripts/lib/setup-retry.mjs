@@ -8,10 +8,11 @@ export const TRIES = 4;
 const WAIT_MS = [3_000, 8_000, 20_000];
 const KEEP = 64 * 1024;
 
-const BROWSER_FAILED = /Failed to install chrome-headless-shell|Browser not available/;
+// The whole sentence with its version: a project's own text on screen never looks like this.
+const BROWSER_FAILED = /Failed to install chrome-headless-shell \d[\d.]*:/;
 // Trying again cannot help with these; the person has to change something first.
 const NOT_THE_NETWORK =
-  /low disk space|disk (?:is |filled )|ENOSPC|EACCES|EPERM|unsupported platform|not available for Linux ARM|does not exist\. Fix the path|another account|^\W*unknown\b|parakeet runs on/im;
+  /low disk space|disk (?:is |filled )|ENOSPC|EACCES|EPERM|unsupported platform|not available for Linux ARM|does not exist\. Fix the path|another account|^\W*unknown\b|parakeet (?:runs on|needs)/im;
 // HyperFrames says this before it replaces a damaged browser, and then the download starts.
 const REPLACING = /^.*re-downloading.*$/gim;
 const permanent = ({ code, said }) => code === 2 || NOT_THE_NETWORK.test(said.replace(REPLACING, ""));
@@ -28,8 +29,11 @@ export function downloadName(args) {
   return undefined;
 }
 
-/** Commands that fetch the video browser on their first use. */
-export const usesBrowser = (args) => ["render", "check", "snapshot", "capture", "keyframes"].includes(commandOf(args));
+/**
+ * Commands that fetch the video browser on their first use and can simply run again. Not `capture`: its first
+ * try leaves a folder that says the site blocks browsers, and a second one would write beside it.
+ */
+export const usesBrowser = (args) => ["render", "check", "snapshot", "keyframes"].includes(commandOf(args));
 
 /**
  * Runs a command, shows its output as it comes and keeps the end of it. With `hold`, its answer (stdout) comes
@@ -101,7 +105,7 @@ export async function runRepaired(args, commandFor, { start = run, ...options } 
   const what = downloadName(args);
   if (what) return fetchWithRetry(what, () => start(commandFor(args), { hold: true }), options);
   // A JSON answer is held, so that a repair never leaves two of them.
-  const hold = args.includes("--json");
+  const hold = args.some((arg) => arg === "--json" || arg.startsWith("--json="));
   const answer = options.answer ?? show;
   const first = await start(commandFor(args), { hold });
   if (first.code === 0 || first.stopped || !BROWSER_FAILED.test(first.said) || permanent(first))
@@ -111,8 +115,7 @@ export async function runRepaired(args, commandFor, { start = run, ...options } 
     () => start(commandFor(["browser", "ensure"]), { hold: true }),
     { ...options, answer: () => {} },
   );
-  // With the browser already here, the words came from the project itself and the first answer stands.
-  if (browser.code !== 0 || browser.stopped || !/Source:.*download/.test(browser.said)) return answer(first), first;
+  if (browser.code !== 0 || browser.stopped) return answer(first), first;
   (options.say ?? console.error)("The download of the video browser had broken. It is here now, so your command runs again.");
   const second = await start(commandFor(args), { hold });
   return answer(second), second;

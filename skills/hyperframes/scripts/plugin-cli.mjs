@@ -197,9 +197,10 @@ if (isMainModule(import.meta.url)) {
     // Alpine Reach change: a download that breaks is tried again (lib/setup-retry.mjs).
     if (downloadName(args) || usesBrowser(args)) {
       // Someone who reads only the start of the output (`| head`) closes the pipe early.
-      process.stdout.on("error", (error) => {
-        if (error.code !== "EPIPE") throw error;
-      });
+      for (const stream of [process.stdout, process.stderr])
+        stream.on("error", (error) => {
+          if (error.code !== "EPIPE") throw error;
+        });
       process.exitCode = (await runRepaired(args, (each) => invocation(each))).code;
     } else {
       const command = invocation(args);
