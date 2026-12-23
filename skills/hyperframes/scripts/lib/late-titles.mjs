@@ -1,13 +1,15 @@
 // Alpine Reach addition, loaded into `hyperframes check`: a note when a title that repeats spoken words shows up
 // more than 0.3 s after they are said. The words come from the transcripts `hyperframes transcribe` made of the
 // sound in this film (with the corrected times), or from the captions, whose times are only known per group.
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { extname, join, resolve } from "node:path";
+import { ownFolder, replaceFile } from "./link-safe-write.mjs";
 
 const LATE = 0.3;
 const CAPTION_LATE = 0.6;
 const RECAP = 4; // later than this it is a reminder, not a late title
+const RECAP_ONE = 1.5; // the same for a single word, which a speaker also says in passing
 const AHEAD = 2; // the same words come again right after it: the title belongs to those
 const STORE = [".hyperframes", "alpine-words"];
 
@@ -34,15 +36,15 @@ const storePath = (project, media) => join(project, ...STORE, `${fingerprint(med
 
 /** Remembers the words of a sound file, so that a later check of the same project knows what is said in it. */
 export function rememberWords(project, media, words) {
-  mkdirSync(join(project, ...STORE), { recursive: true });
-  writeFileSync(storePath(project, media), JSON.stringify(words));
+  ownFolder(project, join(...STORE));
+  replaceFile(storePath(project, media), JSON.stringify(words));
 }
 
 /** Changes whenever the remembered words do. */
 export function wordsVersion(project) {
   const folder = join(project, ...STORE);
   if (!existsSync(folder)) return "";
-  return readdirSync(folder).sort().map((name) => `${name}@${statSync(join(folder, name)).mtimeMs}`).join();
+  return readdirSync(folder).sort().map((name) => `${name}@${lstatSync(join(folder, name)).mtimeMs}`).join();
 }
 
 /** The words of a sound file: remembered here, or written beside it by media-use's transcribe.mjs. */
@@ -58,16 +60,30 @@ function wordsOf(project, media) {
 
 const attribute = (tag, name) => new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag)?.slice(1).find((value) => value !== undefined);
 
+/** The file a page's `src` names, or undefined for one that is not in this project. */
+function localFile(project, source) {
+  if (!source || /^(?:[a-z]+:|\/\/)/i.test(source)) return undefined;
+  const path = source.replaceAll("&amp;", "&").replace(/[?#].*$/, "");
+  try {
+    return resolve(project, decodeURIComponent(path));
+  } catch {
+    return resolve(project, path); // a plain % in the name
+  }
+}
+
 /** Every word said in the film, in film time, from the transcripts of the files it plays. */
 export function transcriptWords(project) {
   const page = readFileSync(join(project, "index.html"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const said = [];
   for (const [tag] of page.matchAll(/<(?:audio|video)\b[^>]*>/gi)) {
-    const source = attribute(tag, "src");
-    const words = source && !/^[a-z]+:/i.test(source) ? wordsOf(project, resolve(project, decodeURI(source))) : undefined;
+    // A picture without its sound says nothing: the words are in the <audio> beside it.
+    const silent = attribute(tag, "data-has-audio") === "false" || Number(attribute(tag, "data-volume") ?? 1) === 0;
+    if (silent || (/\smuted(?=[\s=/>])/i.test(tag) && attribute(tag, "data-has-audio") !== "true")) continue;
+    const file = localFile(project, attribute(tag, "src"));
+    const words = file && wordsOf(project, file);
     const start = Number(attribute(tag, "data-start") ?? 0);
     const rate = Number(attribute(tag, "data-playback-rate") ?? 1);
-    const offset = Number(attribute(tag, "data-media-start") ?? 0);
+    const offset = Number(attribute(tag, "data-playback-start") ?? attribute(tag, "data-media-start") ?? 0);
     const length = Number(attribute(tag, "data-duration") ?? Infinity);
     if (!words || !Number.isFinite(start) || !(rate > 0) || !Number.isFinite(offset)) continue;
     for (const word of words) {
@@ -76,7 +92,9 @@ export function transcriptWords(project) {
       for (const text of bare(word.text)) said.push({ text, at, late: LATE });
     }
   }
-  return said.sort((a, b) => a.at - b.at);
+  said.sort((a, b) => a.at - b.at);
+  // One recording can play from two tags at once; its words are still said once.
+  return said.filter((word, i) => !said.slice(Math.max(0, i - 6), i).some((other) => other.text === word.text && word.at - other.at < 0.05));
 }
 
 /** One entry each time a block of text comes on screen: where it is, what it says and between which two samples. */
@@ -129,7 +147,7 @@ export function spokenFor(title, at, said) {
     if (spoken >= at - late && spoken <= at + AHEAD) return undefined; // on time, or ahead of its words
     if (spoken < at) last = said[i];
   }
-  return last && at - last.at <= RECAP ? last : undefined;
+  return last && at - last.at <= (words.length === 1 ? RECAP_ONE : RECAP) ? last : undefined;
 }
 
 const round = (value) => Math.round(value * 1000) / 1000;
@@ -142,16 +160,17 @@ export async function lateTitles(frames, probe, project) {
   const notes = [];
   for (const title of appearances(frames, false)) {
     if (title.before === undefined || !spokenFor(title.text, title.from, said)) continue;
+    // It shows up between these two. The note counts from the first of them, so a doubt is never a late title.
     let [out, shown] = [title.before, title.from];
-    for (let k = 0; k < 4 && probe; k++) {
+    for (let k = 0; k < 8 && shown - out > 0.02; k++) {
       const middle = (out + shown) / 2;
       const frame = await probe(middle).catch(() => undefined);
-      if (!frame) break; // the sample already says when, to an eighth of a second
+      if (!frame) break;
       const there = frame.parts.some((part) => part.block === title.block && part.opacity > 0.05);
       if (there) shown = middle;
       else out = middle;
     }
-    const spoken = spokenFor(title.text, shown, said);
+    const spoken = spokenFor(title.text, out, said);
     if (!spoken) continue;
     const { part } = title;
     const about = spoken.late === LATE ? "" : "about ";

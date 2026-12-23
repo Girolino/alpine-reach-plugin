@@ -30,6 +30,7 @@ export async function addTimes(args, { cwd = process.cwd(), since, say = console
     // A folder with neither is no video project: nothing extra is left in it.
     if (existsSync(join(project, "index.html")) || transcript.includes(`${sep}assets${sep}`)) rememberWords(project, media, words);
     const moved = words.filter((word) => word.voiceStart !== word.start || word.voiceEnd !== word.end).length;
+    if (moved === 0) return;
     say(`Each word also has voiceStart and voiceEnd, measured in the sound: ${moved} of ${words.length} differ from the transcript. Cut and place titles by those.`);
   } catch (error) {
     say(`The transcript is ready, but its times could not be compared with the sound: ${error.message}`);

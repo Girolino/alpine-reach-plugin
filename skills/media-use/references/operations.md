@@ -122,8 +122,9 @@ engine directly.
 Each word also gets `voiceStart` and `voiceEnd`, measured in the sound. The transcript's
 own `start` can come up to 0.4 s before the voice, and the last `end` of a sentence can
 run on into seconds of silence. Cut and time by `voiceStart` and `voiceEnd`: keep from
-0.05 s before the first word to 0.1 s after the last. Where music leaves no quiet to
-measure against, they equal `start` and `end`.
+0.05 s before the first word to 0.1 s after the last. Under music
+or noise there is nothing to measure against, and they equal `start` and `end`: transcribe
+the recording before mixing music under it.
 
 ```bash
 # install once: uv venv ~/.venvs/parakeet && VIRTUAL_ENV=~/.venvs/parakeet uv pip install parakeet-mlx

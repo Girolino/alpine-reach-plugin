@@ -153,7 +153,9 @@ function silenceRanges(words, value) {
     const end = quietTo - (measured ? VOICE_LEAD_SECONDS : SILENCE_PAD_SECONDS);
     if (end > start) ranges.push({ start, end });
   }
-  // The transcript can let the last word run on into the quiet after it.
+  // The quiet before the first word, and the quiet the transcript lets the last word run on into.
+  const first = words[0];
+  if (first?.voiceStart > threshold) ranges.push({ start: 0, end: first.voiceStart - VOICE_LEAD_SECONDS });
   const last = words.at(-1);
   if (last?.voiceEnd !== undefined && last.end - last.voiceEnd > threshold)
     ranges.push({ start: last.voiceEnd + SILENCE_PAD_SECONDS, end: last.end });

@@ -30,6 +30,24 @@ test("a word whose voice begins before its time is not cut into", () => {
   near(first.voiceStart, 1, "the start goes back to the voice");
 });
 
+test("a soft last sound that only the high range shows stays in its word", () => {
+  const hiss = sound(3, [1, 1.8]);
+  near(voiceTimes([word("works.", 1, 2.8)], sound(3, [1, 1.6]), hiss)[0].voiceEnd, 1.8, "the end holds the hiss");
+});
+
+test("some noise under the voice leaves a margin, and loud noise leaves every time as it was", () => {
+  const over = (noise) => voiceTimes([word("works.", 0.7, 2.6)], sound(3, [1, 1.6]).map((level) => Math.max(level, noise)))[0];
+  near(over(32).voiceEnd, 1.7, "the end keeps a margin");
+  near(over(32).voiceStart, 0.95, "the start too");
+  assert.deepEqual([over(44).voiceStart, over(44).voiceEnd], [0.7, 2.6]);
+});
+
+test("over a beat every time stays as it was", () => {
+  const beat = Array.from({ length: 600 }, (_, k) => (k % 50 < 25 ? 56 : 20));
+  const words = [word("One", 1.1, 1.6), word("two.", 1.6, 2.1), word("Three", 4.2, 4.7)];
+  assert.deepEqual(voiceTimes(words, beat).map((each) => [each.voiceStart, each.voiceEnd]), words.map((each) => [each.start, each.end]));
+});
+
 test("a tick in the quiet is not a voice", () => {
   const levels = sound(4, [1, 1.7]);
   levels[70] = 45;

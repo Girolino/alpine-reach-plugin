@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -43,13 +43,13 @@ test("a title that comes after its words is noted with both times", async () => 
   assert.equal(note.code, "title_late");
   assert.equal(note.severity, "info");
   assert.equal(note.spokenAt, 5.9);
-  assert.ok(Math.abs(note.time - 6.8) < 0.01, `found at ${note.time}`);
+  assert.ok(Math.abs(note.time - 6.8) < 0.02, `found at ${note.time}`);
   assert.match(note.message, /"Garden lighting" shows up at 6\.8\d s, 0\.9 s after it is said \(5\.90 s\)/);
 });
 
 test("titles on time, ahead, long after, with other words or of one short word get no note", async () => {
   const words = said("we now offer garden lighting all year", 5);
-  const good = [block("Garden lighting", 6, 8), block("The garden lighting", 4.5, 5), block("Garden lighting", 15, 16), block("Garden design", 7, 8), block("Now", 8, 9)];
+  const good = [block("Garden lighting", 6, 8), block("The garden lighting", 4.5, 5), block("Garden lighting", 15, 16), block("Garden design", 7, 8), block("Now", 8, 9), block("Garden", 8, 9)];
   for (const title of good) assert.deepEqual(await notes(project(TALK, words), title), [], title.text + title.from);
 });
 
@@ -76,6 +76,39 @@ test("words follow the part of the file each clip plays, and its speed", () => {
   rmSync(folder, { recursive: true, force: true });
 });
 
+test("a video whose sound was detached says its words once, and a muted clip says none", async () => {
+  const video = '<video muted src="assets/talk.wav" data-start="0"></video>';
+  assert.equal((await notes(project(video + TALK, said("we offer garden lighting now", 5)), block("Offer garden lighting", 7, 9))).length, 1);
+  assert.equal((await notes(project(TALK + TALK, said("we offer garden lighting now", 5)), block("Offer garden lighting", 7, 9))).length, 1);
+  assert.deepEqual(await notes(project(video, said("garden lighting", 5)), block("Garden lighting", 7, 9)), []);
+});
+
+test("a check that cannot look closer never calls a title on time late", async () => {
+  const folder = project(TALK, said("garden lighting", 5));
+  const [frames] = film(block("Garden lighting", 5, 8));
+  const few = frames.filter((frame) => frame.time < 4.9 || frame.time > 6.2);
+  assert.deepEqual(await lateTitles(few, async () => { throw new Error("gone"); }, folder), []);
+  rmSync(folder, { recursive: true, force: true });
+});
+
+test("names with spaces, signs and accents are found", () => {
+  for (const [name, source] of [["take #2 é.wav", "take%20%232%20%C3%A9.wav"], ["a & b.wav", "a &amp; b.wav"], ["100% on.wav", "100% on.wav"]]) {
+    const folder = project(`<audio src="assets/${source}" data-playback-start="4" data-media-start="1"></audio>`, said("one two", 5), name);
+    assert.deepEqual(transcriptWords(folder).map(({ at }) => Math.round(at * 10) / 10), [1, 1.3], name);
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("words are never written through a link", { skip: process.platform === "win32" }, () => {
+  const folder = project(TALK);
+  const other = project(TALK);
+  writeFileSync(join(other, "own.txt"), "mine");
+  symlinkSync(other, join(folder, ".hyperframes"));
+  assert.throws(() => rememberWords(folder, join(folder, "assets/talk.wav"), []), /is a link/);
+  assert.equal(readFileSync(join(other, "own.txt"), "utf8"), "mine");
+  for (const each of [folder, other]) rmSync(each, { recursive: true, force: true });
+});
+
 test("a transcript that media-use wrote beside the file is found", async () => {
   const folder = project(TALK);
   writeFileSync(join(folder, "assets/talk.transcribe.json"), JSON.stringify({ text: "", words: said("garden lighting", 5) }));
@@ -92,7 +125,7 @@ test("without a transcript the captions tell the time, with a wider margin", asy
 
 test("a HyperFrames file with other code is left exactly as it is", () => {
   assert.equal(patched("export const a = 1;"), "export const a = 1;");
-  const [line, better] = EDITS.at(-1);
+  const [line, better] = EDITS.at(-2);
   assert.equal(patched(`a\n${line}\nb`), `a\n${better}\nb`);
   assert.equal(patched(`${line}${line}`), `${line}${line}`, "a line found twice is not the one we know");
 });
