@@ -2,10 +2,11 @@
 // for faces, so macOS looks at the same source frames before a text_over_face finding is reported.
 // The frame comes from the video before any text is drawn on it, so a face under a title still counts.
 // When anything here does not work, HyperFrames' own answer stays.
+import "./windows-exe-search.mjs";
 import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import module from "node:module";
-import { delimiter, isAbsolute, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -13,6 +14,8 @@ const HOOK = "alpine-reach.confirm-faces";
 const CALL = "const found = await faceBoxesAt(info, frames, { signal });";
 const DETECTOR = /\/hyperframes\/dist\/textOverFace-[\w-]+\.js$/;
 const LOOK_MS = 20_000;
+const GROUP = 16;
+const GROUPS_AT_ONCE = 2;
 const AT_ONCE = 4;
 const exec = promisify(execFile);
 
@@ -38,12 +41,9 @@ export function confirmed(boxes, seen) {
   return boxes.filter((box) => seen.some((face) => shared(box, face) >= 0.3 * Math.min(area(box), area(face))));
 }
 
-// Same rule as HyperFrames: a program named by the project's own folder is never started.
-const safePath = () => (process.env.PATH ?? "").split(delimiter).filter(isAbsolute).join(delimiter);
-
 async function look(file, fps, frames, signal) {
   const folder = mkdtempSync("/private/tmp/alpine-faces-");
-  const options = { signal, timeout: LOOK_MS, env: { ...process.env, PATH: safePath(), NODE_OPTIONS: "" } };
+  const options = { signal, timeout: LOOK_MS, env: { ...process.env, NODE_OPTIONS: "" } };
   try {
     const pictures = frames.map((frame) => join(folder, `${frame}.png`));
     for (let i = 0; i < frames.length; i += AT_ONCE) {
@@ -66,18 +66,28 @@ async function look(file, fps, frames, signal) {
   }
 }
 
+/** What macOS sees in each frame, or null for a frame it could not look at. One slow group never costs the others. */
+async function lookInGroups(file, fps, frames, signal, lookAt) {
+  const groups = [];
+  for (let i = 0; i < frames.length; i += GROUP) groups.push(frames.slice(i, i + GROUP));
+  const seen = [];
+  for (let i = 0; i < groups.length; i += GROUPS_AT_ONCE) {
+    const answers = await Promise.all(
+      groups.slice(i, i + GROUPS_AT_ONCE).map(async (group) => {
+        const answer = await lookAt(file, fps, group, signal).catch(() => []);
+        return answer.length === group.length ? answer : group.map(() => null);
+      }),
+    );
+    seen.push(...answers.flat());
+  }
+  return new Map(frames.map((frame, i) => [frame, seen[i]]));
+}
+
 /** `samples` is HyperFrames' own answer: `{ frame, boxes }` for each source frame it read. */
 export async function confirmFaces(samples, file, fps, signal, lookAt = look) {
-  const withFace = samples.filter((sample) => sample.boxes.length > 0);
-  if (withFace.length === 0) return samples;
-  try {
-    const seen = await lookAt(file, fps, withFace.map((sample) => sample.frame), signal);
-    if (seen.length !== withFace.length) return samples;
-    const byFrame = new Map(withFace.map((sample, i) => [sample.frame, seen[i]]));
-    return samples.map((sample) => ({ ...sample, boxes: confirmed(sample.boxes, byFrame.get(sample.frame)) }));
-  } catch {
-    return samples;
-  }
+  const frames = samples.filter((sample) => sample.boxes.length > 0).map((sample) => sample.frame);
+  const seen = await lookInGroups(file, fps, frames, signal, lookAt);
+  return samples.map((sample) => ({ ...sample, boxes: confirmed(sample.boxes, seen.get(sample.frame)) }));
 }
 
 if (process.platform === "darwin" && module.registerHooks) {

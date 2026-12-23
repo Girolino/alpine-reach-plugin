@@ -1,5 +1,6 @@
 // Alpine Reach addition. HyperFrames tries a download once when an agent runs it, so one dropped
 // connection ends the setup. Here the launcher tries again by itself and says what happened.
+import "./windows-exe-search.mjs";
 import { spawn } from "node:child_process";
 import { constants } from "node:os";
 
@@ -23,8 +24,11 @@ export function downloadName([command, action, ...rest]) {
 /** Commands that fetch the video browser on their first use. */
 export const usesBrowser = ([command]) => ["render", "check", "snapshot"].includes(command);
 
-/** Runs a command, shows its output as it comes and keeps the end of it. */
-export function run({ command, args, env, cwd }, { quiet = false } = {}) {
+/**
+ * Runs a command, shows its output as it comes and keeps the end of it. With `hold`, its answer (stdout) comes
+ * back in `answer` instead, so that a try that broke never prints a second answer or advice nobody needs.
+ */
+export function run({ command, args, env, cwd }, { quiet = false, hold = false } = {}) {
   return new Promise((resolve, reject) => {
     const inherit = Boolean(process.stdout.isTTY);
     const child = spawn(command, args, {
@@ -34,9 +38,14 @@ export function run({ command, args, env, cwd }, { quiet = false } = {}) {
       windowsHide: true,
     });
     let said = "";
+    const held = [];
     const keep = (chunk) => (said = (said + chunk).slice(-KEEP));
     for (const name of inherit ? [] : ["stdout", "stderr"]) {
       child[name].on("data", keep);
+      if (hold && name === "stdout") {
+        child[name].on("data", (chunk) => held.push(chunk));
+        continue;
+      }
       // The output of a repair step never mixes with the JSON of the command the person ran.
       child[name].pipe(quiet ? process.stderr : process[name], { end: false });
     }
@@ -47,7 +56,7 @@ export function run({ command, args, env, cwd }, { quiet = false } = {}) {
     child.on("error", (error) => (done(), reject(error)));
     child.on("close", (code, signal) => {
       done();
-      resolve({ code: code ?? 128 + (constants.signals[signal] ?? 0), stopped: Boolean(signal), said });
+      resolve({ code: code ?? 128 + (constants.signals[signal] ?? 0), stopped: Boolean(signal), said, answer: Buffer.concat(held) });
     });
   });
 }
@@ -80,7 +89,11 @@ export async function fetchWithRetry(
 /** Runs one HyperFrames command, with its downloads repaired. `commandFor` builds the call for given arguments. */
 export async function runRepaired(args, commandFor, { start = run, ...options } = {}) {
   const what = downloadName(args);
-  if (what) return fetchWithRetry(what, () => start(commandFor(args)), options);
+  if (what) {
+    const last = await fetchWithRetry(what, () => start(commandFor(args), { hold: true }), options);
+    if (last.answer?.length) process.stdout.write(last.answer);
+    return last;
+  }
   const first = await start(commandFor(args));
   if (first.code === 0 || first.stopped || !BROWSER_FAILED.test(first.said) || NOT_THE_NETWORK.test(first.said))
     return first;

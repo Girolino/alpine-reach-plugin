@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { downloadName, runRepaired, usesBrowser } from "./setup-retry.mjs";
+import { downloadName, run, runRepaired, usesBrowser } from "./setup-retry.mjs";
 
 const broke = { code: 1, stopped: false, said: "Browser not available: Failed to install chrome-headless-shell 1: aborted" };
 const worked = { code: 0, stopped: false, said: "" };
@@ -56,4 +56,14 @@ test("only downloads and commands that need the browser are watched", () => {
   assert.equal(downloadName(["browser", "path"]), undefined);
   assert.equal(downloadName(["browser", "ensure", "--help"]), undefined);
   assert.equal(usesBrowser(["preview"]), false);
+});
+
+test("the answer of a held try comes back and is not printed", async () => {
+  const say = `console.log("answer"); console.error("why"); process.exit(1)`;
+  const { code, said, answer } = await run({ command: process.execPath, args: ["-e", say] }, { hold: true });
+  // In a terminal the output goes straight to the person, so there is nothing to hold.
+  if (process.stdout.isTTY) return;
+  assert.equal(code, 1);
+  assert.equal(String(answer), "answer\n");
+  assert.match(said, /why/);
 });

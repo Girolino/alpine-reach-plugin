@@ -22,8 +22,17 @@ test("a hand is dropped and a face stays", async () => {
 
 test("HyperFrames' answer stays when macOS cannot look", async () => {
   const fail = async () => { throw new Error("no ffmpeg"); };
-  assert.equal(await confirmFaces(samples, "talk.mp4", 30, undefined, fail), samples);
+  assert.deepEqual(await confirmFaces(samples, "talk.mp4", 30, undefined, fail), samples);
   assert.deepEqual(confirmed([hand], null), [hand]);
+});
+
+test("one group macOS cannot look at does not cost the others", async () => {
+  const many = Array.from({ length: 40 }, (_, frame) => ({ frame, boxes: [hand] }));
+  const result = await confirmFaces(many, "talk.mp4", 30, undefined, async (_file, _fps, frames) => {
+    if (frames.includes(20)) throw new Error("too slow");
+    return frames.map(() => []);
+  });
+  assert.deepEqual(result.filter((sample) => sample.boxes.length > 0).map((sample) => sample.frame), many.slice(16, 32).map((sample) => sample.frame));
 });
 
 test("a HyperFrames file with other code is left as it is", () => {
