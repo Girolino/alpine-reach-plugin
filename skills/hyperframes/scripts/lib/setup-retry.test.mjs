@@ -56,6 +56,32 @@ test("a first render gets the missing browser and then runs again, once", async 
   assert.deepEqual(ran, ["render -o out.mp4", "browser ensure", "browser ensure", "render -o out.mp4"]);
 });
 
+const early = { code: 1, stopped: false, said: '"code":"check_runtime_failure","message":"Requesting main frame too early!"' };
+
+test("a browser that starts wrong once gives one clean answer", async () => {
+  const { ran, said, answers, go } = play([early, worked]);
+  assert.equal((await go("check", "--json")).code, 0);
+  assert.equal(ran.length, 2);
+  assert.deepEqual(answers, [1]);
+  assert.match(said[0], /did not start properly\. Your command runs again/);
+});
+
+test("a browser that never starts right ends after three tries and says what to do", async () => {
+  const { ran, said, answers, go } = play([{ ...early }, { ...early }, early, worked]);
+  assert.equal((await go("check")).code, 1);
+  assert.equal(ran.length, 3);
+  assert.deepEqual(answers, [2]);
+  assert.match(said.at(-1), /in 3 tries\. If this command runs inside a sandbox, run it outside/);
+});
+
+test("a render the person stopped or that worked is not started again", async () => {
+  for (const end of [{ ...early, stopped: true }, { ...early, code: 0 }]) {
+    const { ran, go } = play([end, worked]);
+    await go("render");
+    assert.equal(ran.length, 1);
+  }
+});
+
 test("a render that fails for another reason runs once", async () => {
   const { ran, go } = play([{ code: 1, stopped: false, said: "2 lint errors" }, worked]);
   assert.equal((await go("render")).code, 1);

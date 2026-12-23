@@ -10,6 +10,9 @@ const KEEP = 64 * 1024;
 
 // The whole sentence with its version: a project's own text on screen never looks like this.
 const BROWSER_FAILED = /Failed to install chrome-headless-shell \d[\d.]*:/;
+// Now and then the browser answers before its first page exists. Nothing has run yet, so the command can start over.
+const STARTED_TOO_EARLY = /Requesting main frame too early!/;
+const START_WAIT_MS = [1_000, 3_000];
 // Trying again cannot help with these; the person has to change something first.
 const NOT_THE_NETWORK =
   /low disk space|disk (?:is |filled )|ENOSPC|EACCES|EPERM|unsupported platform|not available for Linux ARM|does not exist\. Fix the path|another account|^\W*unknown\b|parakeet (?:runs on|needs)/im;
@@ -100,14 +103,29 @@ export async function fetchWithRetry(
   }
 }
 
+/** Starts a command again when its browser came up wrong, at most twice: inside a sandbox it never comes up. */
+async function startSteady(start, { say = console.error, wait = pause } = {}) {
+  for (let turn = 0; ; turn++) {
+    const result = await start();
+    if (result.code === 0 || result.stopped || !STARTED_TOO_EARLY.test(result.said)) return result;
+    if (turn === START_WAIT_MS.length) {
+      say(`The video browser did not start properly in ${turn + 1} tries. If this command runs inside a sandbox, run it outside. Otherwise run it again when the computer is less busy.`);
+      return result;
+    }
+    say("The video browser did not start properly. Your command runs again.");
+    await wait(START_WAIT_MS[turn]);
+  }
+}
+
 /** Runs one HyperFrames command, with its downloads repaired. `commandFor` builds the call for given arguments. */
 export async function runRepaired(args, commandFor, { start = run, ...options } = {}) {
   const what = downloadName(args);
   if (what) return fetchWithRetry(what, () => start(commandFor(args), { hold: true }), options);
-  // A JSON answer is held, so that a repair never leaves two of them.
-  const hold = args.some((arg) => arg === "--json" || arg.startsWith("--json="));
+  // A JSON answer and the report of a check are held, so that a repair never leaves two of them.
+  const hold = commandOf(args) === "check" || args.some((arg) => arg === "--json" || arg.startsWith("--json="));
   const answer = options.answer ?? show;
-  const first = await start(commandFor(args), { hold });
+  const steady = () => startSteady(() => start(commandFor(args), { hold }), options);
+  const first = await steady();
   if (first.code === 0 || first.stopped || !BROWSER_FAILED.test(first.said) || permanent(first))
     return answer(first), first;
   const browser = await fetchWithRetry(
@@ -117,6 +135,6 @@ export async function runRepaired(args, commandFor, { start = run, ...options } 
   );
   if (browser.code !== 0 || browser.stopped) return answer(first), first;
   (options.say ?? console.error)("The download of the video browser had broken. It is here now, so your command runs again.");
-  const second = await start(commandFor(args), { hold });
+  const second = await steady();
   return answer(second), second;
 }
