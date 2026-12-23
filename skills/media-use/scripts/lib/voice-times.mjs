@@ -90,22 +90,28 @@ export function beatInPauses(words, levels) {
   const pauses = [[0, at(words[0].start) - 40]];
   for (let i = 1; i < words.length; i++) pauses.push([at(words[i - 1].end) + 15, at(words[i].start) - 15]);
   pauses.push([at(words.at(-1).end) + 40, levels.length]);
-  const steps = pauses.flatMap(([from, to]) => levels.slice(Math.max(0, from), Math.max(0, from, to)));
-  const mean = steps.reduce((sum, level) => sum + level, 0) / steps.length;
-  let most = 0;
-  for (let lag = 25; lag <= 100; lag++) {
+  const parts = pauses.map(([from, to]) => {
+    const part = levels.slice(Math.max(0, from), Math.max(0, from, Math.min(to, from + LONGEST)));
+    const mean = part.reduce((sum, level) => sum + level, 0) / part.length;
+    return part.map((level) => level - mean); // each pause against itself: another room is not a beat
+  });
+  let [most, least] = [0, 1];
+  for (let lag = 10; lag <= 100; lag++) {
     let [pairs, both, one, other] = [0, 0, 0, 0];
-    for (const [from, to] of pauses) {
-      for (let k = Math.max(0, from); k + lag < Math.min(to, from + LONGEST); k++) {
-        const [a, b] = [levels[k] - mean, levels[k + lag] - mean];
-        both += a * b;
-        one += a * a;
-        other += b * b;
+    for (const part of parts) {
+      for (let k = 0; k + lag < part.length; k++) {
+        both += part[k] * part[k + lag];
+        one += part[k] ** 2;
+        other += part[k + lag] ** 2;
         pairs++;
       }
     }
     // Steady noise repeats nothing: only sounds that rise well over the rest count.
-    if (pairs >= 100 && one / pairs > 9) most = Math.max(most, both / Math.sqrt(one * other));
+    if (pairs < 100 || one / pairs <= 9) continue;
+    const alike = both / Math.sqrt(one * other);
+    least = Math.min(least, alike);
+    // A beat is unlike itself between two strokes. A long sound is alike at every short distance.
+    if (lag >= 25 && alike - least > 0.4) most = Math.max(most, alike);
   }
   return most;
 }
@@ -117,6 +123,7 @@ export function voiceTimes(words, levels, hissLevels = levels) {
   const hiss = band(hissLevels);
   if (beatInPauses(words, levels) > BEAT) return words.map((word) => ({ ...word, voiceStart: word.start, voiceEnd: word.end }));
   const { bar, over, sounds } = all;
+  const loudAt = (step) => bar(step) === undefined || sounds(step); // without quiet nearby the voice goes on
   // With some noise under the voice, the soft edges of a word are lost in it: up to 0.2 s of the transcript's time stays.
   const unsure = (step) => Math.round(Math.min(1, Math.max(0, (32 - all.room(step)) / 8)) * 20);
 
@@ -168,8 +175,8 @@ export function voiceTimes(words, levels, hissLevels = levels) {
     else if (last < 0 && quiet >= PAUSE && before) {
       // All of the word lies in the quiet: it was said just before, inside the time given to the word before it.
       let k = from;
-      while (k > from - 30 && k > at(before.voiceStart) + 2 * HOLD && !sounds(k - 1)) k--;
-      if (sounds(k - 1)) {
+      while (k > from - 30 && k > at(before.voiceStart) + 2 * HOLD && !loudAt(k - 1)) k--;
+      if (loudAt(k - 1)) {
         to = k;
         from = to - Math.min(12, Math.floor((to - at(before.voiceStart)) / 2));
         before.voiceEnd = Math.min(before.voiceEnd, seconds(from));
@@ -178,9 +185,9 @@ export function voiceTimes(words, levels, hissLevels = levels) {
     // The next sentence can begin inside the time given to this word: then this one ends at the gap between them.
     if (closes && after && to >= at(after.start) - 2) {
       let next = to;
-      while (next > to - 30 && next > from && sounds(next - 1)) next--;
+      while (next > to - 30 && next > from && loudAt(next - 1)) next--;
       let gap = next;
-      while (gap > from && !sounds(gap - 1)) gap--;
+      while (gap > from && !loudAt(gap - 1)) gap--;
       if (to - next >= HOLD && next - gap >= GAP && gap > from + HOLD) to = gap;
     }
     timed.push({ ...word, voiceStart: from === start ? word.start : seconds(from), voiceEnd: to === end ? word.end : seconds(to) });

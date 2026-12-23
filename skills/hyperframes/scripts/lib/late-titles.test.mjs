@@ -83,6 +83,13 @@ test("a video whose sound was detached says its words once, and a muted clip say
   assert.deepEqual(await notes(project(video, said("garden lighting", 5)), block("Garden lighting", 7, 9)), []);
 });
 
+test("a word said twice in one breath, a number and a name with muted in it are read as they are", async () => {
+  assert.equal((await notes(project(TALK, said("then bye-bye friends", 5)), block("Bye-bye friends", 7, 9))).length, 1);
+  assert.equal((await notes(project(TALK, said("over 1.1 million", 5)), block("1.1 million", 7, 9))).length, 1);
+  const named = TALK.replace("<audio", '<audio title="a muted look"');
+  assert.equal((await notes(project(named, said("garden lighting", 5)), block("Garden lighting", 7, 9))).length, 1);
+});
+
 test("a check that cannot look closer never calls a title on time late", async () => {
   const folder = project(TALK, said("garden lighting", 5));
   const [frames] = film(block("Garden lighting", 5, 8));

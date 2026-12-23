@@ -75,10 +75,10 @@ function localFile(project, source) {
 export function transcriptWords(project) {
   const page = readFileSync(join(project, "index.html"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const said = [];
-  for (const [tag] of page.matchAll(/<(?:audio|video)\b[^>]*>/gi)) {
+  for (const { 0: tag, index: from } of page.matchAll(/<(?:audio|video)\b[^>]*>/gi)) {
     // A picture without its sound says nothing: the words are in the <audio> beside it.
     const silent = attribute(tag, "data-has-audio") === "false" || Number(attribute(tag, "data-volume") ?? 1) === 0;
-    if (silent || (/\smuted(?=[\s=/>])/i.test(tag) && attribute(tag, "data-has-audio") !== "true")) continue;
+    if (silent || (/\smuted(?=[\s=/>])/i.test(tag.replace(/"[^"]*"|'[^']*'/g, '""')) && attribute(tag, "data-has-audio") !== "true")) continue;
     const file = localFile(project, attribute(tag, "src"));
     const words = file && wordsOf(project, file);
     const start = Number(attribute(tag, "data-start") ?? 0);
@@ -89,12 +89,12 @@ export function transcriptWords(project) {
     for (const word of words) {
       const at = start + ((word.voiceStart ?? word.start) - offset) / rate;
       if (at < start - 0.01 || at > start + length) continue;
-      for (const text of bare(word.text)) said.push({ text, at, late: LATE });
+      for (const text of bare(word.text)) said.push({ text, at, late: LATE, from });
     }
   }
   said.sort((a, b) => a.at - b.at);
   // One recording can play from two tags at once; its words are still said once.
-  return said.filter((word, i) => !said.slice(Math.max(0, i - 6), i).some((other) => other.text === word.text && word.at - other.at < 0.05));
+  return said.filter((word, i) => !said.slice(Math.max(0, i - 6), i).some((other) => other.from !== word.from && other.text === word.text && word.at - other.at < 0.05));
 }
 
 /** One entry each time a block of text comes on screen: where it is, what it says and between which two samples. */
@@ -159,7 +159,7 @@ export async function lateTitles(frames, probe, project) {
   if (said.length === 0) return [];
   const notes = [];
   for (const title of appearances(frames, false)) {
-    if (title.before === undefined || !spokenFor(title.text, title.from, said)) continue;
+    if (title.before === undefined || ![title.before, title.from].some((at) => spokenFor(title.text, at, said))) continue;
     // It shows up between these two. The note counts from the first of them, so a doubt is never a late title.
     let [out, shown] = [title.before, title.from];
     for (let k = 0; k < 8 && shown - out > 0.02; k++) {

@@ -48,6 +48,27 @@ test("over a beat every time stays as it was", () => {
   assert.deepEqual(voiceTimes(words, beat).map((each) => [each.voiceStart, each.voiceEnd]), words.map((each) => [each.start, each.end]));
 });
 
+test("a sentence that goes straight into the next one is not cut in the middle", () => {
+  const [first, next] = voiceTimes([word("technology.", 1, 1.9), word("Yes", 1.9, 2.3)], sound(4, [1, 2.3]));
+  assert.deepEqual([first.voiceEnd, next.voiceStart], [1.9, 1.9]);
+});
+
+test("two rooms or a long noise after the voice are not a beat", () => {
+  const words = [word("One.", 1.6, 3.6), word("Two.", 4.7, 6.4), word("Three.", 7.7, 9.4)];
+  const rooms = sound(12, [2, 2.6], [5, 5.6], [8, 8.6]).map((level, k) => Math.max(level, k < 600 ? 8 : 22));
+  const noise = sound(16, [2, 2.6], [5, 5.6], [8, 8.6], [11, 16]);
+  for (const levels of [rooms, noise]) {
+    const timed = voiceTimes(words, levels);
+    [2, 5, 8].forEach((start, i) => (near(timed[i].voiceStart, start, "start"), near(timed[i].voiceEnd, start + 0.6, "end")));
+  }
+});
+
+test("an opening is cut only when its quiet was measured", () => {
+  const opening = (voiceStart) => compileCutList([{ ...word("Hello", 6, 6.4), voiceStart, voiceEnd: 6.4 }], { cutSilence: "0.5" });
+  assert.equal(opening(6)[0].start, 0, "music or an action stays");
+  near(opening(6.1)[0].start, 6.02, "silence goes");
+});
+
 test("a tick in the quiet is not a voice", () => {
   const levels = sound(4, [1, 1.7]);
   levels[70] = 45;

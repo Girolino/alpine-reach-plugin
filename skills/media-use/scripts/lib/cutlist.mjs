@@ -155,7 +155,8 @@ function silenceRanges(words, value) {
   }
   // The quiet before the first word, and the quiet the transcript lets the last word run on into.
   const first = words[0];
-  if (first?.voiceStart > threshold) ranges.push({ start: 0, end: first.voiceStart - VOICE_LEAD_SECONDS });
+  // The same time in both means that nothing was measured there: it can be music or an action.
+  if (first?.voiceStart !== first?.start && first?.voiceStart > threshold) ranges.push({ start: 0, end: first.voiceStart - VOICE_LEAD_SECONDS });
   const last = words.at(-1);
   if (last?.voiceEnd !== undefined && last.end - last.voiceEnd > threshold)
     ranges.push({ start: last.voiceEnd + SILENCE_PAD_SECONDS, end: last.end });
