@@ -2,6 +2,10 @@ import { normalizeWords } from "./words.mjs";
 
 const MIN_SEGMENT_SECONDS = 0.2;
 const SILENCE_PAD_SECONDS = 0.15;
+// Alpine Reach change: with times measured in the sound, a kept part starts this close to the voice.
+const VOICE_LEAD_SECONDS = 0.08;
+// A longer quiet after a removed word is a pause of its own and stays.
+const PAUSE_SECONDS = 1;
 
 export function compileCutList(transcript, opts = {}) {
   const words = normalizeWords(transcript);
@@ -41,7 +45,8 @@ function durationFrom(words, opts) {
   const explicit = Number(opts.duration ?? opts.totalDuration);
   if (Number.isFinite(explicit) && explicit > 0) return explicit;
   const last = words.at(-1);
-  return last && Number.isFinite(last.end) && last.end > 0 ? last.end : null;
+  if (!last || !Number.isFinite(last.end) || last.end <= 0) return null;
+  return Math.max(last.end, last.voiceEnd ?? 0);
 }
 
 function parseTimeRanges(value) {
@@ -92,7 +97,7 @@ function wordIndexRanges(words, value) {
       if (startIndex < 0 || endIndex < startIndex || endIndex >= words.length) {
         throw new Error(`word range out of bounds: ${range}`);
       }
-      return { start: words[startIndex].start, end: words[endIndex].end };
+      return wordRange(words, startIndex, endIndex);
     });
 }
 
@@ -107,9 +112,21 @@ function fillerRanges(words, value) {
   if (set.size === 0) return [];
   // Whisper emits words with attached punctuation and arbitrary case
   // ("UM," / "Um."), so compare bare tokens.
-  return words
-    .filter((word) => set.has(bareToken(word.text)))
-    .map((word) => ({ start: word.start, end: word.end }));
+  return words.flatMap((word, index) =>
+    set.has(bareToken(word.text)) ? [wordRange(words, index, index)] : [],
+  );
+}
+
+// The time to remove for these words. With times measured in the sound it runs up to the next voice, so
+// the kept part after it does not open with the silence the transcript put into the removed words.
+function wordRange(words, first, last) {
+  const [from, to, next] = [words[first], words[last], words[last + 1]];
+  if (from.voiceStart === undefined || to.voiceEnd === undefined) return { start: from.start, end: to.end };
+  const start = Math.max(Math.min(from.start, from.voiceStart), words[first - 1]?.voiceEnd ?? 0);
+  if (next?.voiceStart === undefined) return { start, end: Math.max(to.end, to.voiceEnd) };
+  const quiet = Math.max(0, next.voiceStart - to.voiceEnd);
+  if (quiet > PAUSE_SECONDS) return { start, end: to.voiceEnd };
+  return { start, end: next.voiceStart - Math.min(VOICE_LEAD_SECONDS, quiet / 2) };
 }
 
 function bareToken(text) {
@@ -128,12 +145,18 @@ function silenceRanges(words, value) {
   for (let i = 0; i < words.length - 1; i++) {
     const current = words[i];
     const next = words[i + 1];
-    const gap = next.start - current.end;
-    if (gap <= threshold) continue;
-    const start = current.end + SILENCE_PAD_SECONDS;
-    const end = next.start - SILENCE_PAD_SECONDS;
+    const measured = current.voiceEnd !== undefined && next.voiceStart !== undefined;
+    const quietFrom = measured ? current.voiceEnd : current.end;
+    const quietTo = measured ? next.voiceStart : next.start;
+    if (quietTo - quietFrom <= threshold) continue;
+    const start = quietFrom + SILENCE_PAD_SECONDS;
+    const end = quietTo - (measured ? VOICE_LEAD_SECONDS : SILENCE_PAD_SECONDS);
     if (end > start) ranges.push({ start, end });
   }
+  // The transcript can let the last word run on into the quiet after it.
+  const last = words.at(-1);
+  if (last?.voiceEnd !== undefined && last.end - last.voiceEnd > threshold)
+    ranges.push({ start: last.voiceEnd + SILENCE_PAD_SECONDS, end: last.end });
   return ranges;
 }
 

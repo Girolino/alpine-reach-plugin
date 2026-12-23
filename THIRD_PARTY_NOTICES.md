@@ -14,9 +14,11 @@ The folders below are copied from https://github.com/heygen-com/hyperframes (`sk
 
 Changes made by Alpine Reach:
 
-- `skills/hyperframes/scripts/plugin-cli.mjs`: reads `skills/hyperframes/hyperframes-release.json` before the host plugin's manifest, so the launcher runs inside the alpine-reach plugin with the HyperFrames release pinned. It also tries broken downloads again and, on a Mac, loads the second look at faces into `check`.
-- `skills/hyperframes/scripts/lib/setup-retry.mjs`, `mac-face-check.mjs`, `mac-faces.js` and their tests: added; the retry and the macOS face check. `plugin-cli.test.mjs` copies the retry file into its fixture.
+- `skills/hyperframes/scripts/plugin-cli.mjs`: reads `skills/hyperframes/hyperframes-release.json` before the host plugin's manifest, so the launcher runs inside the alpine-reach plugin with the HyperFrames release pinned. It also tries broken downloads again loads the additions to `check`, and adds the measured word times after `transcribe`.
+- `skills/hyperframes/scripts/lib/setup-retry.mjs`, `check-additions.mjs`, `mac-face-check.mjs`, `mac-faces.js`, `late-titles.mjs`, `transcribe-times.mjs` and their tests: added; the retry, the macOS face check, the note on late titles and the measured word times. `plugin-cli.test.mjs` copies the retry file into its fixture.
 - `skills/hyperframes-cli/SKILL.md` and `references/doctor-browser.md`: one line each on the retry.
+- `skills/media-use/scripts/lib/voice-times.mjs` and its test: added; measures in the sound when each word starts and ends. `transcribe.mjs`, `lib/words.mjs` and `lib/cutlist.mjs` write, keep and use those times.
+- `skills/hyperframes/references/captions.md`, `skills/media-use/SKILL.md` and `skills/media-use/references/operations.md`: lines on those times and on the `title_late` note.
 - `skills/hyperframes/hyperframes-release.json`: added; pins HyperFrames 0.10.10.
 - `skills/hyperframes/references/plugin-installation.md`: one paragraph naming that pin file.
 - `skills/hyperframes/SKILL.md`: one delivery line that sends the finished MP4 into the Alpine Reach workspace.

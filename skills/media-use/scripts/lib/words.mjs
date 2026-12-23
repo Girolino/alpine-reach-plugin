@@ -6,7 +6,11 @@ export function normalizeWords(input) {
       const start = Number(w?.start);
       const end = Number(w?.end);
       if (!text || !Number.isFinite(start) || !Number.isFinite(end)) return null;
-      return { id: w?.id ?? `w${index}`, text, start, end };
+      const word = { id: w?.id ?? `w${index}`, text, start, end };
+      // Alpine Reach change: the times measured in the sound (voice-times.mjs) stay with the word.
+      if (Number.isFinite(w?.voiceStart) && Number.isFinite(w?.voiceEnd))
+        Object.assign(word, { voiceStart: w.voiceStart, voiceEnd: w.voiceEnd });
+      return word;
     })
     .filter(Boolean);
 }

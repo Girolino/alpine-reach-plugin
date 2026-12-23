@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { confirmed, confirmFaces, patched } from "./mac-face-check.mjs";
+import { confirmed, confirmFaces } from "./mac-face-check.mjs";
 
 const face = [0.4, 0.2, 0.2, 0.2];
 const hand = [0.1, 0.7, 0.15, 0.15];
@@ -52,9 +52,4 @@ test("macOS answers for grey pictures sent through the pipe", { skip: process.pl
   const blank = { px: Buffer.alloc(320 * 240, 128), w: 320, h: 240 };
   const result = await confirmFaces([{ frame: 0, boxes: [hand], picture: blank }, { frame: 1, boxes: [face], picture: blank }]);
   assert.deepEqual(result.map((sample) => sample.boxes), [[], []]);
-});
-
-test("a HyperFrames file with other code is left as it is", () => {
-  assert.equal(patched("const other = 1;"), "const other = 1;");
-  assert.match(patched("const found = await faceBoxesAt(info, frames, { signal });"), /alpine-reach\.confirm-faces/);
 });
