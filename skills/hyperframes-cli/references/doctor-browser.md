@@ -29,7 +29,7 @@ Run `doctor` first when:
 Common issues:
 
 - **Missing FFmpeg** — install via `brew install ffmpeg` (macOS) or your package manager, or [configure existing binaries](#configure-ffmpeg-without-a-package-manager).
-- **Missing bundled Chrome** — run `npx hyperframes browser ensure`.
+- **Missing bundled Chrome** — run `npx hyperframes browser ensure`. A download that breaks starts again by itself, up to four times; on slow internet allow 10 minutes or run it in the background. If it still fails, its last line says what the person can do.
 - **Low memory** — close other Chromes, reduce `--workers`, or use `--quality draft`.
 - **Chrome exits instantly inside an agent sandbox (macOS)** — seatbelt-style sandboxes
   (e.g. codex `workspace-write`) block Chromium's Mach port bootstrap

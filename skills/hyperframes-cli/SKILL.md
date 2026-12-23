@@ -77,7 +77,7 @@ After a verified render, send one `feedback --rating`, plus a report for anythin
 
 | Symptom | Fix |
 | --- | --- |
-| Chrome missing or won't start | `npx hyperframes browser ensure`; `doctor --json` always exits 0, gate on `.ok` |
+| Chrome missing or won't start | `npx hyperframes browser ensure` (a broken download is tried again by itself, up to four times: allow 10 minutes or run it in the background, and tell the person what its last line says); `doctor --json` always exits 0, gate on `.ok` |
 | A heavy page isn't ready in time | Raise `--timeout` on `check` or `snapshot` |
 | Unusual codec looks blank | Keep `--proxy` on (the default) |
 | Render slow on Linux | The summary's second line says `screenshot` + `software gpu`: the slow path |

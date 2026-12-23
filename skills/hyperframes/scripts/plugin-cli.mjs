@@ -8,6 +8,7 @@ import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainModule } from "./lib/main-module.mjs";
+import { commandOf, downloadName, runRepaired, usesBrowser } from "./lib/setup-retry.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // Alpine Reach change: this skill ships inside the alpine-reach plugin, whose manifest is not named
@@ -169,6 +170,13 @@ export function invocation(
   }
   const cliArgs = ["--yes", release ? `hyperframes@${release}` : STANDALONE_CLI, ...args];
   const cliEnv = { ...childEnv, HYPERFRAMES_PLUGIN_CWD: cwd };
+  // Alpine Reach change: on a Mac, macOS confirms each face before `check` reports text over it.
+  if (version && platform === "darwin" && commandOf(args) === "check") {
+    const hook = new URL("./lib/mac-face-check.mjs", import.meta.url).href;
+    // Part of what HyperFrames remembers a passed check by, so an older answer with a hand in it is not reused.
+    cliEnv.HYPERFRAMES_ALPINE_FACES = "1";
+    cliEnv.NODE_OPTIONS = [cliEnv.NODE_OPTIONS, `--import=${hook}`].filter(Boolean).join(" ");
+  }
   const npxCwd = npmCwd ?? npmFolder();
   if (platform !== "win32") return { command: "npx", args: cliArgs, env: cliEnv, cwd: npxCwd };
   const candidates = [
@@ -185,15 +193,26 @@ export function invocation(
 
 if (isMainModule(import.meta.url)) {
   try {
-    const command = invocation(process.argv.slice(2));
-    const result = spawnSync(command.command, command.args, {
-      cwd: command.cwd,
-      env: command.env,
-      stdio: "inherit",
-      windowsHide: true,
-    });
-    if (result.error) throw result.error;
-    process.exitCode = result.status ?? 1;
+    const args = process.argv.slice(2);
+    // Alpine Reach change: a download that breaks is tried again (lib/setup-retry.mjs).
+    if (downloadName(args) || usesBrowser(args)) {
+      // Someone who reads only the start of the output (`| head`) closes the pipe early.
+      for (const stream of [process.stdout, process.stderr])
+        stream.on("error", (error) => {
+          if (error.code !== "EPIPE") throw error;
+        });
+      process.exitCode = (await runRepaired(args, (each) => invocation(each))).code;
+    } else {
+      const command = invocation(args);
+      const result = spawnSync(command.command, command.args, {
+        cwd: command.cwd,
+        env: command.env,
+        stdio: "inherit",
+        windowsHide: true,
+      });
+      if (result.error) throw result.error;
+      process.exitCode = result.status ?? 1;
+    }
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
