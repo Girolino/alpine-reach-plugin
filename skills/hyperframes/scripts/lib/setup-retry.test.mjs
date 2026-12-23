@@ -4,22 +4,27 @@ import { downloadName, run, runRepaired, usesBrowser } from "./setup-retry.mjs";
 
 const broke = { code: 1, stopped: false, said: "Browser not available: Failed to install chrome-headless-shell 1: aborted" };
 const worked = { code: 0, stopped: false, said: "" };
+const fetched = { ...worked, said: "Source:  download" };
 
 // Plays the given results in order and records each command and each line for the person.
 function play(results) {
   const ran = [];
   const said = [];
+  const answers = [];
   const options = {
     start: async (command) => (ran.push(command.join(" ")), results[ran.length - 1]),
     say: (line) => said.push(line),
     wait: async () => {},
+    answer: (result) => answers.push(results.indexOf(result)),
   };
-  return { ran, said, go: (...args) => runRepaired(args, (each) => each, options) };
+  return { ran, said, answers, go: (...args) => runRepaired(args, (each) => each, options) };
 }
 
 test("a browser download that breaks finishes by itself and says so", async () => {
-  const { ran, said, go } = play([broke, broke, worked]);
+  const last = { ...worked };
+  const { ran, said, answers, go } = play([broke, broke, last]);
   assert.equal((await go("browser", "ensure")).code, 0);
+  assert.deepEqual(answers, [2], "only the last try answers");
   assert.deepEqual(ran, ["browser ensure", "browser ensure", "browser ensure"]);
   assert.match(said[0], /download of the video browser broke\. Trying again from the start/);
   assert.match(said.at(-1), /^The video browser is ready\. The download broke 2 times/);
@@ -33,7 +38,11 @@ test("it stops after four tries and says what to do", async () => {
 });
 
 test("a full disk or a stop by the person is not tried again", async () => {
-  for (const end of [{ ...broke, said: "Low disk space: needs 300 MB" }, { ...broke, code: 143, stopped: true }]) {
+  for (const end of [
+    { ...broke, said: "Low disk space: needs 300 MB" },
+    { ...broke, said: "Unknown: models install other" },
+    { ...broke, stopped: true },
+  ]) {
     const { ran, go } = play([end, worked]);
     assert.notEqual((await go("browser", "ensure")).code, 0);
     assert.equal(ran.length, 1);
@@ -41,8 +50,9 @@ test("a full disk or a stop by the person is not tried again", async () => {
 });
 
 test("a first render gets the missing browser and then runs again, once", async () => {
-  const { ran, go } = play([broke, broke, worked, worked]);
+  const { ran, answers, go } = play([{ ...broke }, broke, fetched, worked]);
   assert.equal((await go("render", "-o", "out.mp4")).code, 0);
+  assert.deepEqual(answers, [3]);
   assert.deepEqual(ran, ["render -o out.mp4", "browser ensure", "browser ensure", "render -o out.mp4"]);
 });
 
@@ -52,10 +62,25 @@ test("a render that fails for another reason runs once", async () => {
   assert.equal(ran.length, 1);
 });
 
+test("words in the project that look like a missing browser never run a command twice", async () => {
+  const { ran, answers, go } = play([broke, { ...worked, said: "Source:  cache" }, worked]);
+  assert.equal((await go("check", "--json")).code, 1);
+  assert.deepEqual(ran, ["check --json", "browser ensure"]);
+  assert.deepEqual(answers, [0]);
+});
+
+test("a damaged browser is replaced with the same retries", async () => {
+  const warned = "Cached binary missing, not the pinned build, or writable by another account at x: re-downloading...\n";
+  const { ran, go } = play([{ ...broke, said: warned + broke.said }, worked]);
+  assert.equal((await go("browser", "ensure")).code, 0);
+  assert.equal(ran.length, 2);
+});
+
 test("only downloads and commands that need the browser are watched", () => {
   assert.equal(downloadName(["browser", "path"]), undefined);
   assert.equal(downloadName(["browser", "ensure", "--help"]), undefined);
   assert.equal(usesBrowser(["preview"]), false);
+  assert.equal(usesBrowser(["--json", "check"]), true);
 });
 
 test("the answer of a held try comes back and is not printed", async () => {
@@ -66,4 +91,11 @@ test("the answer of a held try comes back and is not printed", async () => {
   assert.equal(code, 1);
   assert.equal(String(answer), "answer\n");
   assert.match(said, /why/);
+});
+
+test("a command the person stopped counts as stopped, whatever its exit code", async () => {
+  const wait = "process.on('SIGTERM', () => process.exit(1)); console.error('up'); setInterval(() => {}, 1000)";
+  const going = run({ command: process.execPath, args: ["-e", wait] });
+  setTimeout(() => process.emit("SIGTERM", "SIGTERM"), 500);
+  assert.equal((await going).stopped, true);
 });

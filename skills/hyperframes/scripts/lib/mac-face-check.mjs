@@ -1,32 +1,32 @@
 // Alpine Reach addition, loaded into `hyperframes check` on a Mac. HyperFrames' own detector takes hands
-// for faces, so macOS looks at the same source frames before a text_over_face finding is reported.
-// The frame comes from the video before any text is drawn on it, so a face under a title still counts.
+// for faces, so macOS looks at the very same pictures before a text_over_face finding is reported.
+// They come from the video before any text is drawn on it, so a face under a title still counts.
 // When anything here does not work, HyperFrames' own answer stays.
 import "./windows-exe-search.mjs";
-import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { spawn } from "node:child_process";
 import module from "node:module";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 
 const HOOK = "alpine-reach.confirm-faces";
-const CALL = "const found = await faceBoxesAt(info, frames, { signal });";
-const DETECTOR = /\/hyperframes\/dist\/textOverFace-[\w-]+\.js$/;
+// The two lines of HyperFrames this adds to: one keeps the picture of a frame with a face, one asks macOS.
+const EDITS = [
+  [
+    "return { frame: ks[i], t: round(ks[i] / info.fps, 3), boxes };",
+    "return { frame: ks[i], t: round(ks[i] / info.fps, 3), boxes, picture: { px, w, h } };",
+  ],
+  [
+    "const found = await faceBoxesAt(info, frames, { signal });",
+    `const found = await globalThis[Symbol.for(${JSON.stringify(HOOK)})](await faceBoxesAt(info, frames, { signal }));`,
+  ],
+];
+const HYPERFRAMES_FILE = /\/hyperframes\/dist\/(?:chunk|textOverFace)-[\w-]+\.js$/;
 const LOOK_MS = 20_000;
 const GROUP = 16;
 const GROUPS_AT_ONCE = 2;
-const AT_ONCE = 4;
-const exec = promisify(execFile);
 
-/** Adds the second look to HyperFrames' face file, or returns it unchanged when that file is different. */
-export function patched(source) {
-  if (source.split(CALL).length !== 2) return source;
-  return source.replace(
-    CALL,
-    `const found = await globalThis[Symbol.for(${JSON.stringify(HOOK)})](await faceBoxesAt(info, frames, { signal }), file, info.fps, signal);`,
-  );
-}
+/** Adds the second look to a HyperFrames file, or returns it unchanged when it does not hold these lines. */
+export const patched = (source) =>
+  EDITS.reduce((text, [line, better]) => (text.split(line).length === 2 ? text.replace(line, () => better) : text), source);
 
 const area = ([, , width, height]) => width * height;
 function shared(a, b) {
@@ -41,53 +41,50 @@ export function confirmed(boxes, seen) {
   return boxes.filter((box) => seen.some((face) => shared(box, face) >= 0.3 * Math.min(area(box), area(face))));
 }
 
-async function look(file, fps, frames, signal) {
-  const folder = mkdtempSync("/private/tmp/alpine-faces-");
-  const options = { signal, timeout: LOOK_MS, env: { ...process.env, NODE_OPTIONS: "" } };
-  try {
-    const pictures = frames.map((frame) => join(folder, `${frame}.png`));
-    for (let i = 0; i < frames.length; i += AT_ONCE) {
-      await Promise.all(
-        frames.slice(i, i + AT_ONCE).map((frame, k) =>
-          exec(
-            process.env.HYPERFRAMES_FFMPEG_PATH || "ffmpeg",
-            // prettier-ignore
-            ["-v", "error", "-nostdin", "-ss", String(Math.max(0, (frame - 0.25) / fps)), "-i", file, "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", pictures[i + k]],
-            options,
-          ),
-        ),
-      );
-    }
-    const script = fileURLToPath(new URL("./mac-faces.js", import.meta.url));
-    const { stdout } = await exec("/usr/bin/osascript", ["-l", "JavaScript", script, ...pictures], options);
-    return JSON.parse(stdout);
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
+/** Sends grey pictures of one size to macOS through a pipe, so no frame of the video is written to disk. */
+function look(pictures) {
+  const { w, h } = pictures[0];
+  const script = fileURLToPath(new URL("./mac-faces.js", import.meta.url));
+  return new Promise((resolve, reject) => {
+    const child = spawn("/usr/bin/osascript", ["-l", "JavaScript", script, String(w), String(h), String(pictures.length)], {
+      env: { ...process.env, NODE_OPTIONS: "" },
+      stdio: ["pipe", "pipe", "ignore"],
+      timeout: LOOK_MS,
+    });
+    const said = [];
+    child.stdout.on("data", (chunk) => said.push(chunk));
+    child.on("error", reject);
+    child.stdin.on("error", reject);
+    child.on("close", () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(said).toString()));
+      } catch (error) {
+        reject(error);
+      }
+    });
+    child.stdin.end(Buffer.concat(pictures.map(({ px }) => px)));
+  });
 }
 
-/** What macOS sees in each frame, or null for a frame it could not look at. One slow group never costs the others. */
-async function lookInGroups(file, fps, frames, signal, lookAt) {
+/** `samples` is HyperFrames' own answer: the boxes of each frame it read, with that frame's picture. */
+export async function confirmFaces(samples, lookAt = look) {
+  const withFace = samples.filter((sample) => sample.boxes.length > 0 && sample.picture);
   const groups = [];
-  for (let i = 0; i < frames.length; i += GROUP) groups.push(frames.slice(i, i + GROUP));
-  const seen = [];
+  for (let i = 0; i < withFace.length; i += GROUP) groups.push(withFace.slice(i, i + GROUP));
+  const seen = new Map();
   for (let i = 0; i < groups.length; i += GROUPS_AT_ONCE) {
-    const answers = await Promise.all(
+    await Promise.all(
       groups.slice(i, i + GROUPS_AT_ONCE).map(async (group) => {
-        const answer = await lookAt(file, fps, group, signal).catch(() => []);
-        return answer.length === group.length ? answer : group.map(() => null);
+        // One slow group never costs the others.
+        const answer = await lookAt(group.map((sample) => sample.picture)).catch(() => []);
+        if (answer.length === group.length) group.forEach((sample, k) => seen.set(sample, answer[k]));
       }),
     );
-    seen.push(...answers.flat());
   }
-  return new Map(frames.map((frame, i) => [frame, seen[i]]));
-}
-
-/** `samples` is HyperFrames' own answer: `{ frame, boxes }` for each source frame it read. */
-export async function confirmFaces(samples, file, fps, signal, lookAt = look) {
-  const frames = samples.filter((sample) => sample.boxes.length > 0).map((sample) => sample.frame);
-  const seen = await lookInGroups(file, fps, frames, signal, lookAt);
-  return samples.map((sample) => ({ ...sample, boxes: confirmed(sample.boxes, seen.get(sample.frame)) }));
+  const missed = withFace.filter((sample) => !seen.get(sample)).length;
+  if (missed > 0)
+    console.error(`[alpine-reach] check: macOS could not confirm the faces in ${missed} of ${withFace.length} frames, so a hand there can still be reported as a face`);
+  return samples.map(({ picture: _picture, ...sample }, i) => ({ ...sample, boxes: confirmed(sample.boxes, seen.get(samples[i])) }));
 }
 
 if (process.platform === "darwin" && module.registerHooks) {
@@ -95,7 +92,7 @@ if (process.platform === "darwin" && module.registerHooks) {
   module.registerHooks({
     load(url, context, next) {
       const loaded = next(url, context);
-      if (!DETECTOR.test(url) || loaded.source == null) return loaded;
+      if (!HYPERFRAMES_FILE.test(url) || loaded.source == null) return loaded;
       const source = typeof loaded.source === "string" ? loaded.source : new TextDecoder().decode(loaded.source);
       return { ...loaded, source: patched(source) };
     },

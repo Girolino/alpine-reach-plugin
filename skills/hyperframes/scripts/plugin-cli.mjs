@@ -8,7 +8,7 @@ import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainModule } from "./lib/main-module.mjs";
-import { downloadName, runRepaired, usesBrowser } from "./lib/setup-retry.mjs";
+import { commandOf, downloadName, runRepaired, usesBrowser } from "./lib/setup-retry.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // Alpine Reach change: this skill ships inside the alpine-reach plugin, whose manifest is not named
@@ -171,8 +171,10 @@ export function invocation(
   const cliArgs = ["--yes", release ? `hyperframes@${release}` : STANDALONE_CLI, ...args];
   const cliEnv = { ...childEnv, HYPERFRAMES_PLUGIN_CWD: cwd };
   // Alpine Reach change: on a Mac, macOS confirms each face before `check` reports text over it.
-  if (version && platform === "darwin" && args[0] === "check") {
+  if (version && platform === "darwin" && commandOf(args) === "check") {
     const hook = new URL("./lib/mac-face-check.mjs", import.meta.url).href;
+    // Part of what HyperFrames remembers a passed check by, so an older answer with a hand in it is not reused.
+    cliEnv.HYPERFRAMES_ALPINE_FACES = "1";
     cliEnv.NODE_OPTIONS = [cliEnv.NODE_OPTIONS, `--import=${hook}`].filter(Boolean).join(" ");
   }
   const npxCwd = npmCwd ?? npmFolder();
@@ -194,6 +196,10 @@ if (isMainModule(import.meta.url)) {
     const args = process.argv.slice(2);
     // Alpine Reach change: a download that breaks is tried again (lib/setup-retry.mjs).
     if (downloadName(args) || usesBrowser(args)) {
+      // Someone who reads only the start of the output (`| head`) closes the pipe early.
+      process.stdout.on("error", (error) => {
+        if (error.code !== "EPIPE") throw error;
+      });
       process.exitCode = (await runRepaired(args, (each) => invocation(each))).code;
     } else {
       const command = invocation(args);
