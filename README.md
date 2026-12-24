@@ -45,7 +45,7 @@ The assistant only receives data from the workspaces you approved, under your cu
 
 ## Troubleshooting
 
-- **"This sign-in has no Alpine Reach account yet":** open the link in the message, choose Continue with the same account and name your workspace. Then connect again.
+- **"This sign-in has no Alpine Reach account yet":** open the link in the message, choose Continue with the same email and name your workspace. Then go back to your assistant and say you are done. You do not need to connect again.
 - **"Not in this workspace" for a link:** Alpine Reach answers about your own accounts, your Watchlist and its shared catalog. Add the account to your Watchlist; its posts arrive with the first read.
 - **No advertisers:** add your competitors to the Watchlist and confirm their Facebook pages in Ads.
 - **Access changed:** open Settings, AI assistants, check the workspaces, and ask the assistant to connect again.
