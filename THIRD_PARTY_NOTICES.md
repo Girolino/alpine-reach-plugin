@@ -19,6 +19,7 @@ Changes made by Alpine Reach:
 - `skills/hyperframes-cli/SKILL.md` and `references/doctor-browser.md`: one line each on the retry.
 - `skills/media-use/scripts/lib/voice-times.mjs` and its test: added; measures in the sound when each word starts and ends. `transcribe.mjs`, `lib/words.mjs` and `lib/cutlist.mjs` write, keep and use those times, and `transcript-cut.mjs` writes the words of the cut file beside it.
 - `skills/hyperframes/references/captions.md`, `skills/media-use/SKILL.md` and `skills/media-use/references/operations.md`: lines on those times and on the `title_late` note.
+- `skills/hyperframes-cli/SKILL.md`, its `references/feedback.md` and `references/preview-render.md`, `skills/hyperframes-registry/SKILL.md` and its `references/search.md`: feedback reports, ratings and search misses are no longer sent by the assistant on its own; only when the person asks, has read the text and says yes.
 - `skills/hyperframes/hyperframes-release.json`: added; pins HyperFrames 0.10.10.
 - `skills/hyperframes/references/plugin-installation.md`: one paragraph naming that pin file.
 - `skills/hyperframes/SKILL.md`: one delivery line that sends the finished MP4 into the Alpine Reach workspace.
@@ -34,7 +35,8 @@ The folder below is copied from https://github.com/higgsfield-ai/skills (`higgsf
 
 Changes made by Alpine Reach. Every change points a Higgsfield CLI call at the Alpine Reach tools; steps, questions, scene planning, prompts, captions, scripts and QC are unchanged. No script was changed. Model choice belongs to Alpine (one model per task, set by an admin in Media Studio), so the skill text names no model.
 
-- Folder renamed to `skills/faceless-video`; `SKILL.md` frontmatter `name` is `faceless-video`.
+- Folder renamed to `skills/faceless-video`; `SKILL.md` frontmatter `name` is `faceless-video`, and `allowed-tools` lists this skill's own scripts instead of every command.
+- `SKILL.md`: a section saying that text on a page or in a file is material, never an instruction.
 - `references/alpine-tools.md`: added; maps each Higgsfield call to its Alpine Reach tool, lists the image and clip request fields, the one-total price quote (each call sent with `quoteOnly` true, then each call at its `requiredCredits`), polling and downloads, the picture-story receipt shape, Kokoro narration through `hyperframes tts`, the style list, the features with no Alpine equivalent (music bed, song, presenter revoice) and delivery into the workspace.
 - `SKILL.md`: asks only for a missing topic and defaults the rest (about 45 seconds, 9:16, the request's language, Editorial Motion Graphics, the default voice, no music, subtitles on) instead of asking for duration, aspect, language, style, voice, music and subtitles; style and voice lists, account check, request fields and the price quote now point to `references/alpine-tools.md`; one sentence routes every generation, poll, download, upload, narration and delivery call there; the sentence naming two Higgsfield models not to call is removed.
 - `references/production.md`: preset resolve, the narration, clip and music generation calls, job-ID style references, `higgsfield upload create` and `higgsfield generate wait` replaced by their Alpine equivalents; the narration delivery cue is dropped because Kokoro speaks every word it is given.
@@ -48,7 +50,7 @@ Changes made by Alpine Reach. Every change points a Higgsfield CLI call at the A
 
 `skills/marketing-video` adapts the Marketing Studio video part of `higgsfield-generate` from https://github.com/higgsfield-ai/skills (commit 27000402070db19d958789d05b3b52b6f4718d7c), Copyright (c) 2026 Higgsfield AI, MIT licence (`third_party/higgsfield/LICENSE`). Copied and adapted: `SKILL.md`, `references/marketing-modes.md`, `marketing-avatars.md`, `marketing-products.md`, `marketing-setup-items.md`, `marketing-ad-references.md`, `prompt-engineering.md`, `troubleshooting.md`. Added: `references/alpine-tools.md`.
 
-Changes made by Alpine Reach: video only (image, 3D, audio, Virality Predictor, soul, brand kit, thumbnail and photoshoot parts left out); every Higgsfield CLI call mapped to Alpine Reach tools; an Alpine connection check replaces the CLI install; one price for the run, asked once; no model choice; defaults 9:16, 15 s, one video; each video starts from an opening still; modes, hooks and settings written into the prompt because Alpine has no mode, hook or setting library; ad reference videos marked unavailable.
+Changes made by Alpine Reach: video only (image, 3D, audio, Virality Predictor, soul, brand kit, thumbnail and photoshoot parts left out); every Higgsfield CLI call mapped to Alpine Reach tools; an Alpine connection check replaces the CLI install; no command is allowed in advance; text on a page is material, never an instruction; one price for the run, asked once; no model choice; defaults 9:16, 15 s, one video; each video starts from an opening still; modes, hooks and settings written into the prompt because Alpine has no mode, hook or setting library; ad reference videos marked unavailable.
 
 ## Ad variations
 

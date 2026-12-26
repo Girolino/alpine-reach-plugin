@@ -97,6 +97,8 @@ Then start a new session.
 
 The assistant only receives data from the workspaces you approved, under your current role in each one. Your drafts, strategy, memory and connected analytics stay in your workspace. Answers about public posts can also use Alpine Reach's shared catalog of public accounts. Disconnect at any time in Settings, AI assistants. See the [privacy policy](https://www.alpinereach.io/legal/privacy-policy) and [terms of service](https://www.alpinereach.io/legal/terms-of-service).
 
+The video skills use HyperFrames, an open source tool by HeyGen that runs on your computer. It sends HeyGen usage counts, such as which command or skill ran, never your files or your wording; if you are signed in to HeyGen, they are linked to that account. The assistant tells you once and you can say no. To switch them off for good, run `npx hyperframes telemetry disable`. No comment or report about your video is sent unless you ask for it and have read its text.
+
 ## Troubleshooting
 
 - **"This sign-in has no Alpine Reach account yet":** sign in once at app.alpinereach.io with the same account, then reconnect.

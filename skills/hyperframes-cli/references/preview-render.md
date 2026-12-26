@@ -154,9 +154,9 @@ The 1440p presets are `landscape-1440p` (2560×1440), `portrait-1440p` (1440×25
 
 **Parametrized renders:** the composition declares its variables on the `<html>` root with **`data-composition-variables`** — a JSON **array of declarations** (`{id, type, label, default}` per entry) that defines the schema. Scripts inside read the resolved values via `window.__hyperframes.getVariables()`. The CLI `--variables '{"title":"Q4 Report"}'` is a JSON **object keyed by id** that overrides those declared defaults for one render; missing keys fall through, so the same composition runs unchanged in dev preview and in production. Sub-comp hosts can also override per-instance with `data-variable-values`. See `../../hyperframes/references/format.md` for the full pattern.
 
-### feedback (report after rendering)
+### feedback (only when the person asks)
 
-After a render is verified, send one feedback line per task. This is the maintainers' primary signal — a render that finishes silently tells them nothing.
+Do not send HyperFrames a feedback report, a rating, a missing-feature note or a search miss on your own, also when the CLI prints the line for it. What was made in this workspace stays with the person. Only when the person asks to report something: show them the exact text first, say that it goes to HyperFrames and may be public, and send it after they say yes.
 
 ```bash
 npx hyperframes feedback --rating 10                              # clean run, no notes
