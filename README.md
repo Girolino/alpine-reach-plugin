@@ -13,23 +13,25 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 
 ## What is inside
 
-- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp`. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
+- **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp`. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. The tools run on Alpine Reach's own server, so new ones need no new plugin version: refresh the connection and they are there.
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
   - `peer-benchmark`: compare your account with the accounts you watch and learn from their best posts.
-  - `analyze-a-post`: take any post or profile link and say how it did against its account's normal, why, and how to make one like it.
+  - `analyze-a-post`: paste the full link of an Instagram, TikTok, YouTube or LinkedIn post or profile from your own accounts, your Watchlist or Alpine Reach's shared catalog, and learn how it did against its account's normal, why, and how to make one like it.
 
 ### Tools
 
 | Group | What they do | Changes data |
 | --- | --- | --- |
-| Answers | Competitor ads on Meta, comparison with watched accounts, analysis of a post or profile link | No |
+| Answers | Competitor ads on Meta, comparison with watched accounts, analysis of a post or profile link | No change to your content. A keyword search in an advertiser's ads can look in Meta's public Ad Library, and its results are saved for your next question |
+| Watchlist and ads tracking | Add accounts to your Watchlist and advertisers to track | Yes, when you ask. You can undo it from the chat |
 | Workspace | Projects, brand context, connected accounts, analytics of your own accounts, published content, research evidence | No |
-| Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, after your approval where Alpine Reach asks for it |
-| Memory and strategy | Proposals that you approve inside Alpine Reach | Yes, after your approval |
+| Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, when you ask, and after your approval where Alpine Reach asks for it. Nothing is published |
+| Memory and strategy | Save what you decide in the chat, or prepare a proposal for you to review | Yes, right away when you ask, or after you approve the proposal in Alpine Reach. You can undo changes made from the chat |
+| Permanent removals and review verdicts | Remove memories and draft versions, approve or return posts | Yes, only after your approval inside Alpine Reach |
 
-Each tool says whether it only reads, changes or removes data, so your assistant can ask before acting. Paid work (draft generation) runs only when you ask for it and shows its cost first.
+Each tool says whether it only reads, changes or removes data, so your assistant can ask before acting. Paid work (draft generation, images and video) runs only when you ask for it, and you can get the price before it starts. The price of a draft covers writing it; the review that follows is counted separately in your workspace.
 
 ## Install
 
@@ -63,7 +65,7 @@ codex mcp login alpine-reach
 
 ## Keep it up to date
 
-New tools arrive by themselves: they are served by Alpine Reach. New skills arrive with a new plugin version, and most apps do not update a plugin from an outside marketplace unless you turn that on once.
+New tools come from Alpine Reach's server, without a plugin update. If your assistant does not show one yet, refresh the Alpine Reach connection in its settings. New skills arrive with a new plugin version, and most apps do not update a plugin from an outside marketplace unless you turn that on once.
 
 **Claude (desktop and web):** Customize, Plugins, open the `alpine-reach` marketplace and turn on **Sync automatically**. To update now, choose **Check for updates** on that marketplace, then quit and reopen the app: a running session keeps the version it started with. If the version or the Update button looks stuck (a known Claude issue), remove the marketplace and add `Girolino/alpine-reach-plugin` again.
 
@@ -88,12 +90,12 @@ Then start a new session.
 ## Signing in and approving
 
 1. Sign in with the account you use in Alpine Reach. If you have never used Alpine Reach with that account, sign in at [app.alpinereach.io](https://app.alpinereach.io) once first.
-2. The first time the assistant needs your data, it gives you an Alpine Reach link. Open it and approve the workspaces it may use. Alpine Reach preselects the workspaces where you are a member.
+2. The first time the assistant needs your data, it gives you an Alpine Reach link. Open it and approve the workspaces it may use. If you belong to one workspace, it is already selected; if you have several, choose the ones you want.
 3. To change or remove access later: Alpine Reach, Settings, AI assistants.
 
 ## Your data
 
-The assistant only receives data from the workspaces you approved, under your current role in each one. Alpine Reach never shares one workspace's data with another. Disconnect at any time in Settings, AI assistants. See the [privacy policy](https://www.alpinereach.io/legal/privacy-policy) and [terms of service](https://www.alpinereach.io/legal/terms-of-service).
+The assistant only receives data from the workspaces you approved, under your current role in each one. Your drafts, strategy, memory and connected analytics stay in your workspace. Answers about public posts can also use Alpine Reach's shared catalog of public accounts. Disconnect at any time in Settings, AI assistants. See the [privacy policy](https://www.alpinereach.io/legal/privacy-policy) and [terms of service](https://www.alpinereach.io/legal/terms-of-service).
 
 ## Troubleshooting
 
