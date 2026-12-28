@@ -18,7 +18,7 @@ Goal: tell the person, in a few lines, whether this post beat its own account's 
 ## 2. Read it
 
 - **Did it work?** `timesTypicalInteractions` compares the post with its own account's typical post (median of the last 90 days). 3 times or more is a clear outlier; around 1 is a normal post; under 0.5 underperformed. Use `timesTypicalViews` on video. Add `rankInWindow` ("2nd of 41 posts in 90 days").
-- **Too early or unreadable**: `stillGathering` (too new to compare; the answer says how many days it waits) or `metricsHidden` (likes hidden) means no multiple. Say so and give the raw numbers only.
+- **Too early or unreadable**: `stillGathering` (too new to compare, normally 7 days on TikTok and 3 days elsewhere, with the returned waiting period taking precedence) or `metricsHidden` (likes hidden) means no multiple. Say so and give the raw numbers only.
 - **Why**: read `openingLine`, `transcriptOpening` and the caption. Name the mechanism (question, bold claim with a number, pain, story, proof, list, contrarian take, trend audio) and the format (`contentType`). Compare with the account's other `bestPosts`: a pattern shared by several of them is stronger than one post.
 - **What it says**: summarize `transcript` in 2 to 4 lines when it exists (`transcriptAvailable`). Quote at most one or two short lines.
 - **Account context**: `account.followers`, `typicalViews`, `engagementRatePercent`, `postsPerWeek`. `relation` is `own` for the person's own account.
