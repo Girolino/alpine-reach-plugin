@@ -17,7 +17,9 @@ For an Alpine post link, use the exact approved workspace and post in the link. 
 
 Use `alpine_list_accounts` and `alpine_list_analytics_posts` for the approved account and publication period. Request `transcript`, `media` and `provenance` from `alpine_get_published_content` for up to 20 post IDs at a time. Follow returned cursors and reassemble split chunks in order.
 
-For each supplied original, compare a distinctive spoken sequence and a second independent cue, such as a later cut or visual detail. Cite the published link and the cues. Mark an ambiguous or missing original unresolved. For an edit comparison, separate observed cuts, overlays and audio changes from estimated effort. Never infer editing time from a transcript alone. Stop here for matching or retrieval requests.
+For each supplied original, match both a distinctive spoken sequence and a visual detail in the published cut. Cite the published link and the two timecodes for each cue. If either cue is missing or fits several clips, mark the match unresolved. Never infer editing time from a transcript alone.
+
+If asked to reproduce an edit, use the supplied original and the confirmed final cut. Map source in and out points to the final timeline, record crops, captions, overlays and audio changes, then assemble a separate draft with the available editor. Use only supplied or authorized assets. Play the full export alongside the reference, check the opening, each cut, audio sync and final frame, and deliver the playable draft with any differences. Separate measured work time from estimated effort. If a required file or editor is missing, identify it and label the edit plan incomplete. Stop here for matching or retrieval requests.
 
 ## Analyze a public link
 
