@@ -15,11 +15,10 @@ For an Alpine post link, use the exact approved workspace and post in the link. 
 
 ## Report combined audience growth
 
-1. If the person has not given the agreed start date, ask for it before calculating and stop there. Never take it from a meeting, the first stored reading or a default period. Use the end date they gave, or the latest date both networks have a reading for, and state it.
-2. Call `alpine_list_accounts` for the approved workspace. Instagram and YouTube must both be connected there. If YouTube is missing, ask the person to connect it in Alpine Reach and do not give a combined result.
-3. Call `alpine_get_analytics_timeseries` for each account with the same dates and timezone. Each network needs an actual audience reading on the start date and on the end date. A reading from another day, an estimate or a partial interval does not count.
-4. Subtract start from end for each network, then add the two changes. Never add the audience totals: the same person can follow both. Show both readings and dates per network.
-5. If any of the four readings is missing, name the network and date and call the combined result unavailable. A change for one network may be given only under that network's name.
+1. Use the agreed start date. If it is missing, ask for it and stop. Never infer it from a default period or the first stored reading.
+2. With an explicit end date, call `alpine_get_analytics_summary` once for the approved workspace, with `from`, `to` and the agreed `timezone` inside `request`. Omit platform and account filters. Use `coverage.combinedGrowth.answer`. Show dates, timezone, start and end readings, and the signed change for each network. Add only the two changes. A net change does not count distinct people.
+3. If the end date is open, use `alpine_list_accounts` and `alpine_get_analytics_timeseries` to find the latest local day with readings for both networks, then request the summary through that date. On an older host the list may hide a second profile. Withhold the combined result unless the exact accounts are independently confirmed and both history scans are complete. Use the final dated reading per day. Never add daily totals.
+4. Keep measured zeros and losses. For a missing or ambiguous account, incomplete scan, conflicting readings or missing boundary, name the gap and withhold the combined number. Give any verified individual change separately. Never replace a missing reading with another date.
 
 ## Match clips, compare edits or recreate an animation
 

@@ -1,6 +1,6 @@
 ---
 name: ad-research
-description: Recommend which ads to make for a product, offer or launch from what competitors and peers actually keep running on Meta (Facebook and Instagram). Use when the person asks what ad, ad format, hook, creative or ad copy to make, what competitors advertise, which ads work at a given price, whether to send ads to a sales page or straight to checkout, or how a competitor tests ads.
+description: Recommend which ads to make for a product, offer or launch from what competitors and peers actually keep running on Meta (Facebook and Instagram). Use when the person asks what ad, ad format, hook, creative or ad copy to make, what competitors advertise, which ads work at a given price, whether to send ads to a sales page or straight to checkout, how a competitor tests ads, or what changed across tracked ads, landing pages and checkouts since the last read.
 ---
 
 # Ad research with Alpine Reach
@@ -17,6 +17,13 @@ Goal: a ready recipe ("make these three ads, sending people here") backed by ads
    - `state: "no_tracked_advertisers"`: the workspace tracks no advertisers. Tell the person to add the competitors to the Watchlist in Alpine Reach and confirm their Facebook pages (or add them in Ads). The first read arrives with the next daily refresh. Stop there; do not guess.
    - `state: "no_match"`: offer the names in `otherAdvertisers`.
 4. Check freshness: `dataAgeHours` per advertiser. Say so when the latest read is more than 3 days old.
+
+## When asked what changed
+
+1. Match every requested page across `advertisers` and `otherAdvertisers`. Use the exact Facebook page when names overlap. Report unmatched pages. Call `alpine_ads` with just `projectId` and `compareTrackedIds` in groups of up to ten. If the host lacks this input, report the missing comparison. Never infer a prior window from today's samples.
+2. Lead with the dated result for each page in `pageChanges`. Give country, both totals, appearances, disappearances, copy, format and destination changes, and examples with their Ad Library links. Flag unavailable headline or route comparisons. An appearance is the first observation in this pair. A disappearance does not prove a stop. Never claim a visual change from text. Identify partial, missing and different-country windows separately.
+3. Give each landing and checkout its own capture time and comparison date. Use priorTerms and priorCheckoutTerms with priorAt and priorCheckoutAt. Compare like payment terms only and name HTML gaps. Flag stale, unindexed, truncated, linked-only and unread pages. For a requested fresh check, pass one tracked ID in `compareTrackedIds`, its exact current `destinationAdArchiveId` and `captureNow: true`. This reads public HTML and requires existing workflow access. If the window changed, repeat the comparison before using the result. Report gaps without requesting new rights.
+4. For requested screenshots use an available logged-out browser. Follow the actual current ad link, never reconstruct an offer from a shortened or query-stripped path. Capture the full page at 390 and 1440 pixels for each requested destination and its public checkout, prioritizing new, changed and incomplete pages. Record the ad, timestamp and viewport with each file. Never sign in, fill a form, submit or buy. Check for a real checkout after redirects. If the exact link or browser is missing, name the missing pictures. HTML alone cannot establish what was rendered. Report the number captured out of the number requested.
 
 ## 2. Read it the way a media buyer would
 
@@ -47,4 +54,4 @@ Lead with the recipe, then the evidence. Keep it short.
 - Answer in the language the person writes in. Write numbers and prices the way that language and the workspace's country do (for Brazilian Portuguese: R$ 1.234,56).
 - Use only data the tool returned. Do not invent advertisers, ads, numbers or links.
 - Do not reveal tracking ids or internal fields; use names, numbers and Ad Library links.
-- This skill reads stored data only. If the person wants fresher data, tell them the daily refresh in Alpine Reach updates it; do not start paid reads from here.
+- Use saved ads. Only a requested fresh destination check may open public pages. Never start a paid refresh.
