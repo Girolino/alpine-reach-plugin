@@ -1,9 +1,25 @@
 ---
 name: analyze-a-post
-description: Analyze a pasted Instagram, TikTok, YouTube or LinkedIn post or profile link with Alpine Reach - how the post did against its account's normal, why it worked, what it says (caption, opening line, transcript) and what to borrow. Use whenever the person pastes a social post or profile link and asks how it did, why it went viral, what the video says, what the hook is, or how to make something like it.
+description: Find the video attached to an Alpine Reach calendar post, match raw clips to published Reels, or analyze an Instagram, TikTok, YouTube or LinkedIn post or profile link. Use for video retrieval, edit comparisons, transcripts, hooks, performance against the account's normal and what to borrow.
 ---
 
 # Analyze a post or profile link
+
+## Get a calendar video
+
+For an Alpine post link, use the exact approved workspace and post in the link. Stop if the workspace is missing. Never substitute another workspace with a similar name.
+
+1. Call `alpine_get_review_state` with the post target. Read the attached files in the additional text block as well as the structured answer. Keep their order and thread positions.
+2. For a video, call `alpine_list_assets` in that workspace with type `video` and limit 50. Match the attachment's exact asset ID. Follow `nextCursor` until matched or done. A title, filename or calendar thumbnail cannot establish a match.
+3. Use the matched video's `previewUrl` for the file and `canonicalUrl` for the Library link. Keep the file address private. If a download was requested, confirm it actually saved and opens as video before claiming delivery. If the attachment list or address is missing, say which part was unavailable. Never replace the attachment with another cut.
+
+## Match raw clips to published edits
+
+Use `alpine_list_accounts` and `alpine_list_analytics_posts` for the approved account and publication period. Request `transcript`, `media` and `provenance` from `alpine_get_published_content` for up to 20 post IDs at a time. Follow returned cursors and reassemble split chunks in order.
+
+For each supplied original, compare a distinctive spoken sequence and a second independent cue, such as a later cut or visual detail. Cite the published link and the cues. Mark an ambiguous or missing original unresolved. For an edit comparison, separate observed cuts, overlays and audio changes from estimated effort. Never infer editing time from a transcript alone. Stop here for matching or retrieval requests.
+
+## Analyze a public link
 
 Goal: tell the person, in a few lines, whether this post beat its own account's normal and by how much, why it likely did, and how to make one like it for their own account. Use the stored data in Alpine Reach; do not open or scrape the link when `alpine_analyze_link` has it.
 
