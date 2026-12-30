@@ -1,6 +1,6 @@
 ---
 name: analyze-a-post
-description: Find the video attached to an Alpine Reach calendar post, match raw clips to published Reels, recreate an edit or animation, report combined Instagram and YouTube audience growth, or analyze an Instagram, TikTok, YouTube or LinkedIn post or profile link. Use for video retrieval, edit comparisons, follower and subscriber growth since a date, transcripts, hooks, performance against the account's normal and what to borrow.
+description: Find the video attached to an Alpine Reach calendar post, match raw clips to published Reels, recreate an edit or animation, report monthly results, compare weekly audience growth by network, report combined Instagram and YouTube audience growth, or analyze an Instagram, TikTok, YouTube or LinkedIn post or profile link. Use for video retrieval, edit comparisons, follower and subscriber growth since a date, transcripts, hooks, performance against the account's normal and what to borrow.
 ---
 
 # Analyze a post or profile link
@@ -9,17 +9,24 @@ description: Find the video attached to an Alpine Reach calendar post, match raw
 
 For an Alpine post link, use the exact approved workspace and post in the link. Stop if the workspace is missing. Never substitute another workspace with a similar name.
 
-1. Call `alpine_get_review_state` with the post target. Read the attached files in the additional text block as well as the structured answer. Keep their order and thread positions.
-2. For a video, call `alpine_list_assets` in that workspace with type `video` and limit 50. Match the attachment's exact asset ID. Follow `nextCursor` until matched or done. A title, filename or calendar thumbnail cannot establish a match.
+1. Call `alpine_get_review_state` with the post target. For unpublished posts request `includeDetails` as boolean true when available. Read `details.media` or the attachment list in the additional text block. Keep their order and thread positions.
+2. For a video, call `alpine_list_assets` in that workspace with type `video` and limit 50. When available, pass `includeDetails` as boolean true. A transcript excerpt gives spoken words. Related post text supplies context only. Match the attachment's exact asset ID. Follow `nextCursor` until matched or done. A title, filename or calendar thumbnail cannot establish a match.
 3. Use the matched video's `previewUrl` for the file and `canonicalUrl` for the Library link. Keep the file address private. If a download was requested, confirm it actually saved and opens as video before claiming delivery. If the attachment list or address is missing, say which part was unavailable. Never replace the attachment with another cut.
+
+## Compare complete weeks or report a calendar month
+
+Resolve relative dates in the workspace timezone. For two complete weeks, use the last two finished calendar weeks and state the week boundaries. For last month use the first through last day of the previous calendar month. Call `alpine_get_analytics_summary` for each exact interval and check every connected network separately.
+
+Show the dates actually measured in each account's follower movement. A partial interval is not the requested change. If both weeks lack readings, report both as unavailable, preserve measured zeros, and give no winner. Do not ask for dates the question already defines.
+
+For a monthly report check account coverage and page through `alpine_list_analytics_posts` for that month. Distinguish lifetime interactions on posts published in the month from activity during the month. Flag missing connected posts. Daily reach can count the same person on several days. Never add those readings to claim unique monthly reach or substitute a rolling period. If history is missing, name the missing measures and recommend one concrete way to establish the baseline.
 
 ## Report combined audience growth
 
-1. If the person has not given the agreed start date, ask for it before calculating and stop there. Never take it from a meeting, the first stored reading or a default period. Use the end date they gave, or the latest date both networks have a reading for, and state it.
-2. Call `alpine_list_accounts` for the approved workspace. Instagram and YouTube must both be connected there. If YouTube is missing, ask the person to connect it in Alpine Reach and do not give a combined result.
-3. Call `alpine_get_analytics_timeseries` for each account with the same dates and timezone. Each network needs an actual audience reading on the start date and on the end date. A reading from another day, an estimate or a partial interval does not count.
-4. Subtract start from end for each network, then add the two changes. Never add the audience totals: the same person can follow both. Show both readings and dates per network.
-5. If any of the four readings is missing, name the network and date and call the combined result unavailable. A change for one network may be given only under that network's name.
+1. Use the agreed start date. If it is missing, ask for it and stop. Never infer it from a default period or the first stored reading.
+2. With an explicit end date, call `alpine_get_analytics_summary` once for the approved workspace, with `from`, `to` and the agreed `timezone` inside `request`. Omit platform and account filters. Use `coverage.combinedGrowth.answer`. Show dates, timezone, start and end readings, and the signed change for each network. Add only the two changes. A net change does not count distinct people.
+3. If the end date is open, use `alpine_list_accounts` and `alpine_get_analytics_timeseries` to find the latest local day with readings for both networks, then request the summary through that date. On an older host the list may hide a second profile. Withhold the combined result unless the exact accounts are independently confirmed and both history scans are complete. Use the final dated reading per day. Never add daily totals.
+4. Keep measured zeros and losses. For a missing or ambiguous account, incomplete scan, conflicting readings or missing boundary, name the gap and withhold the combined number. Give any verified individual change separately. Never replace a missing reading with another date.
 
 ## Match clips, compare edits or recreate an animation
 
