@@ -15,9 +15,9 @@ For an Alpine post link, use the exact approved workspace and post in the link. 
 
 ## Compare complete weeks or report a calendar month
 
-Resolve relative dates in the workspace timezone. For two complete weeks, use the last two finished calendar weeks and state the week boundaries. For last month use the first through last day of the previous calendar month. Call `alpine_get_analytics_summary` for each exact interval and check every connected network separately.
+Resolve relative dates in the workspace timezone. For two complete weeks, use the last two finished weeks, Monday through Sunday unless the person specifies otherwise. State the dates. For last month use the first through last day of the previous calendar month. Call `alpine_get_analytics_summary` for each exact interval and check every connected network separately.
 
-Show the dates actually measured in each account's follower movement. A partial interval is not the requested change. If both weeks lack readings, report both as unavailable, preserve measured zeros, and give no winner. Do not ask for dates the question already defines.
+TikTok follower counts may be available only in `alpine_get_owned_insights`. Check there before reporting a gap. A current count cannot establish a historical change. Show the dates actually measured in each account's follower movement. A partial interval is not the requested change. If both weeks lack readings, report both as unavailable, preserve measured zeros, and give no winner. Do not ask for dates the question already defines.
 
 For a monthly report check account coverage and page through `alpine_list_analytics_posts` for that month. Distinguish lifetime interactions on posts published in the month from activity during the month. Flag missing connected posts. Daily reach can count the same person on several days. Never add those readings to claim unique monthly reach or substitute a rolling period. If history is missing, name the missing measures and recommend one concrete way to establish the baseline.
 
