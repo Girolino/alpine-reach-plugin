@@ -1,6 +1,6 @@
 ---
 name: analyze-a-post
-description: Find the video attached to an Alpine Reach calendar post, match raw clips to published Reels, recreate an edit or animation, report combined Instagram and YouTube audience growth, or analyze an Instagram, TikTok, YouTube or LinkedIn post or profile link. Use for video retrieval, edit comparisons, follower and subscriber growth since a date, transcripts, hooks, performance against the account's normal and what to borrow.
+description: Find the video attached to an Alpine Reach calendar post, match raw clips to published Reels, recreate an edit or animation, report monthly results, compare weekly audience growth by network, report combined Instagram and YouTube audience growth, or analyze an Instagram, TikTok, YouTube or LinkedIn post or profile link. Use for video retrieval, edit comparisons, follower and subscriber growth since a date, transcripts, hooks, performance against the account's normal and what to borrow.
 ---
 
 # Analyze a post or profile link
@@ -12,6 +12,14 @@ For an Alpine post link, use the exact approved workspace and post in the link. 
 1. Call `alpine_get_review_state` with the post target. Read the attached files in the additional text block as well as the structured answer. Keep their order and thread positions.
 2. For a video, call `alpine_list_assets` in that workspace with type `video` and limit 50. Match the attachment's exact asset ID. Follow `nextCursor` until matched or done. A title, filename or calendar thumbnail cannot establish a match.
 3. Use the matched video's `previewUrl` for the file and `canonicalUrl` for the Library link. Keep the file address private. If a download was requested, confirm it actually saved and opens as video before claiming delivery. If the attachment list or address is missing, say which part was unavailable. Never replace the attachment with another cut.
+
+## Compare complete weeks or report a calendar month
+
+Resolve relative dates in the workspace timezone. For two complete weeks, use the last two finished calendar weeks and state the week boundaries. For last month use the first through last day of the previous calendar month. Call `alpine_get_analytics_summary` for each exact interval and check every connected network separately.
+
+Show the dates actually measured in each account's follower movement. A partial interval is not the requested change. If both weeks lack readings, report both as unavailable, preserve measured zeros, and give no winner. Do not ask for dates the question already defines.
+
+For a monthly report check account coverage and page through `alpine_list_analytics_posts` for that month. Distinguish lifetime interactions on posts published in the month from activity during the month. Flag missing connected posts. Daily reach can count the same person on several days. Never add those readings to claim unique monthly reach or substitute a rolling period. If history is missing, name the missing measures and recommend one concrete way to establish the baseline.
 
 ## Report combined audience growth
 

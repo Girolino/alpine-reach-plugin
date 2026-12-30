@@ -17,6 +17,12 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 3. If there is one project, use it. If there are several, ask which one, by name. Keep its `projectId` for every later call in this conversation.
 4. When a tool later returns `approval_required` for more access (for example ads or analytics reading), share that new link the same way. The person approves only what is listed.
 
+## Check the tools this session offers
+
+Codex can retain an older tool list after Alpine adds fields. Inspect the current schema before promising an action. If a field such as `videoCover` or `includeDetails` is missing, refresh the tool list if supported or use a fresh session with the same approved connection. A missing field alone is no reason to ask for more access. If it is still missing, explain the limitation and link to the relevant Alpine page.
+
+For an unpublished post call `alpine_get_review_state` with a post target and `includeDetails` set to the boolean true. Check `details.publishing`, the plan, cover and blockers. Only use `details.expectedMaterialVersion` returned for an editable draft. Never guess it. For Library selection call `alpine_list_assets` with the same switch. A related post's caption is context, never evidence of what was spoken or shown. If the file has no usable evidence, say what cannot be identified.
+
 ## Calendar placement
 
 Once the project and write access are approved, call `alpine_change_calendar` once for a batch of up to 50 distinct posts. Read each post's current planned date first and send it as `expectedScheduledDate`. Use `null` as `scheduledDate` to clear a date. Calendar placement never queues or publishes posts. If the connector returns an approval batch because the connection requires review, share its single link and check the batch outcome before reporting dates as changed.

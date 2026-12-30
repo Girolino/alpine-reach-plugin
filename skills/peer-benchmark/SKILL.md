@@ -7,6 +7,8 @@ description: Compare the person's own social account with the accounts they watc
 
 Goal: tell the person where they stand against the accounts they watch and what to make next, with the posts that prove it. Use stored Alpine Reach data; do not scrape social networks when `alpine_peers` has the data.
 
+Compare the same network, dates, format and maturity on both sides. Activity counts include posts that cannot be ranked. An empty ranking does not establish a private account or weak performance. Show the repeated peer examples separately if the person's own posts are too new to compare. Call the proposed opening a test until there is evidence of underperformance.
+
 ## 1. Get the evidence
 
 1. Know the project. If no `projectId` is chosen yet, follow the alpine-reach-setup skill.
