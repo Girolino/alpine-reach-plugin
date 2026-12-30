@@ -19,7 +19,7 @@ Alpine Reach tools work on one approved project (a workspace's brand) at a time.
 
 ## Check the tools this session offers
 
-Codex can retain an older tool list after Alpine adds fields. Inspect the current schema before promising an action. If a field such as `videoCover` or `includeDetails` is missing, refresh the tool list if supported or use a fresh session with the same approved connection. A missing field alone is no reason to ask for more access. If it is still missing, explain the limitation and link to the relevant Alpine page.
+An assistant can retain an older tool list after Alpine adds fields. If an older conversation rejects a longer reply, start a new conversation with the same approved connection. Inspect the current schema before promising an action. If a field such as `videoCover` or `includeDetails` is missing, refresh the tool list if supported or use a fresh session with the same approved connection. A missing field alone is no reason to ask for more access. If it is still missing, explain the limitation and link to the relevant Alpine page.
 
 For an unpublished post call `alpine_get_review_state` with a post target and `includeDetails` set to the boolean true. Check `details.publishing`, the plan, cover and blockers. Only use `details.expectedMaterialVersion` returned for an editable draft. Never guess it. For Library selection call `alpine_list_assets` with the same switch. A related post's caption is context, never evidence of what was spoken or shown. If the file has no usable evidence, say what cannot be identified.
 
