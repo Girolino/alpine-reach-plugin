@@ -17,7 +17,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `connect-social-accounts`: connect a social account and check that the right profile is ready.
-  - `brand-setup`: review your saved brand, visual identity and content pillars.
+  - `brand-setup`: set up your brand from a website, PDF or sentence. Review your strategy, content pillars and Brand Kit in chat, request changes and undo a save.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
   - `peer-benchmark`: compare your account with the accounts you watch and learn from their best posts.
   - `analyze-a-post`: take any post or profile link and say how it did against its account's normal, why, and how to make one like it.
@@ -30,6 +30,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 | Workspace | Projects, brand context, connected accounts, analytics of your own accounts, published content, research evidence | No |
 | Social connections | Create a private sign-in link and check which profile connected | Yes, with permission to connect accounts |
 | Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, after your approval where Alpine Reach asks for it |
+| Brand setup | Review and correct a brand proposal in chat | Yes, after your approval |
 | Memory and strategy | Proposals that you approve inside Alpine Reach | Yes, after your approval |
 
 Each tool says whether it only reads, changes or removes data, so your assistant can ask before acting. Paid work (draft generation) runs only when you ask for it and shows its cost first.
