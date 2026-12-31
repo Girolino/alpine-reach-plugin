@@ -111,7 +111,7 @@ The assistant only receives data from the workspaces you approved, under your cu
 
 ## Support
 
-Write to [contact@alpinereach.io](mailto:contact@alpinereach.io) or open an issue in this repository.
+Write to [fernando@alpinereach.io](mailto:fernando@alpinereach.io) or open an issue in this repository.
 
 ## License
 
