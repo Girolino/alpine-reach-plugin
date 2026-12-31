@@ -16,6 +16,8 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 - **Connection (MCP server)** at `https://app.alpinereach.io/api/mcp`. You sign in with your Alpine Reach account and approve, inside Alpine Reach, which workspaces the assistant may use. New tools reach you the moment Alpine Reach ships them; nothing to reinstall.
 - **Skills** that teach the assistant to use the tools well:
   - `alpine-reach-setup`: connect, approve and choose the workspace.
+  - `connect-social-accounts`: connect a social account and check that the right profile is ready.
+  - `brand-setup`: review your saved brand, visual identity and content pillars.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
   - `peer-benchmark`: compare your account with the accounts you watch and learn from their best posts.
   - `analyze-a-post`: take any post or profile link and say how it did against its account's normal, why, and how to make one like it.
@@ -26,6 +28,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
 | --- | --- | --- |
 | Answers | Competitor ads on Meta, comparison with watched accounts, analysis of a post or profile link | No |
 | Workspace | Projects, brand context, connected accounts, analytics of your own accounts, published content, research evidence | No |
+| Social connections | Create a private sign-in link and check which profile connected | Yes, with permission to connect accounts |
 | Content | Work items, drafts and versions, review, Posts, calendar, month plans | Yes, after your approval where Alpine Reach asks for it |
 | Memory and strategy | Proposals that you approve inside Alpine Reach | Yes, after your approval |
 
