@@ -18,6 +18,7 @@ Ask what ad to make for a product, how a post did, or how you compare with the a
   - `alpine-reach-setup`: connect, approve and choose the workspace.
   - `connect-social-accounts`: connect a social account and check that the right profile is ready.
   - `publish-social-posts` helps you schedule, publish now, move or cancel a post with your approval and check its delivery.
+  - `social-routines` checks what needs your attention and drafts follow-ups in chat, on request or on a schedule where your assistant supports Alpine Reach.
   - `brand-setup`: set up your brand from a website, PDF or sentence. Review your strategy, content pillars and Brand Kit in chat, request changes and undo a save.
   - `ad-research`: turn competitors' long running Meta ads into a recipe for your next ads, with a count and an Ad Library link behind every claim.
   - `peer-benchmark`: compare your account with the accounts you watch and learn from their best posts.
